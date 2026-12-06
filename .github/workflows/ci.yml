@@ -1,0 +1,30 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - name: The CLI ships to plain Node, so its source can't use Bun-only APIs
+        run: "! grep -rnE '\\bBun\\.' packages/cli/src"
+      - run: bun run test
+      - run: bun run build
+      - name: Run the build with plain Node
+        run: |
+          node packages/cli/dist/index.js --version
+          node packages/cli/dist/index.js --help > /dev/null
