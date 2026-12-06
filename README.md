@@ -134,7 +134,7 @@ A `.skillpkg` is a zip containing the skill files, a `manifest.json`, and a `SHA
 
 ## The registry
 
-The official registry is the [`Athenaeum`](https://github.com/DevanshSharmaT-T/AI-Skills/tree/Athenaeum) branch of this repo:
+The official registry is the [`Athenaeum`](https://github.com/DevanshSharmaT-T/AI-Skill-Manager/tree/Athenaeum) branch of this repo:
 
 - **What's on it:** skills only. The branch is protected, so every change arrives as a reviewed pull request.
 - **Publishing:** `skill-manager publish` opens that pull request, from a fork if you can't push to the repo. CI validates it. After it's merged, CI tags the version, attaches the `.skillpkg` to a GitHub Release and updates the `registry.json` index.

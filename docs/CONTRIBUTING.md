@@ -16,8 +16,8 @@ A new skill or skill version reaches users without any change to `main` and with
 You need [Bun](https://bun.sh) 1.4+, Node.js 22.12+ and git.
 
 ```sh
-git clone https://github.com/DevanshSharmaT-T/AI-Skills.git
-cd AI-Skills
+git clone https://github.com/DevanshSharmaT-T/AI-Skill-Manager.git
+cd AI-Skill-Manager
 bun install
 bun run test         # unit and integration tests
 bun run typecheck
@@ -42,7 +42,7 @@ npm login
 cd packages/cli && bun run build && npm publish --access public
 ```
 
-Then on npmjs.com, open `athenaeum-cli` → Settings → Trusted publishing, and add GitHub Actions with repository `DevanshSharmaT-T/AI-Skills` and workflow `release.yml`. After that, releases need no npm token.
+Then on npmjs.com, open `athenaeum-cli` → Settings → Trusted publishing, and add GitHub Actions with repository `DevanshSharmaT-T/AI-Skill-Manager` and workflow `release.yml`. After that, releases need no npm token.
 
 ## One-time setup of the Athenaeum branch
 
