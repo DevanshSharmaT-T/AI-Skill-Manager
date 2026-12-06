@@ -6,7 +6,7 @@ import { commitSkill, pushBranch, syncAthenaeum } from '../core/athenaeum.ts';
 import { CancelledError, UserError } from '../core/errors.ts';
 import { formatBytes, totalSize } from '../core/fsutil.ts';
 import { ensureGit, lsRemoteTags } from '../core/git.ts';
-import { compareUrl, ghCanPush, ghCreatePr, ghFork, ghReady, ownerFromGitUrl } from '../core/github.ts';
+import { compareUrl, ghCanPush, ghCreatePr, ghFindPr, ghFork, ghReady, ownerFromGitUrl } from '../core/github.ts';
 import { writeSkillYamlVersion } from '../core/manifest.ts';
 import { cacheDir, displayPath } from '../core/paths.ts';
 import { REGISTRY_BRANCH, registryGitUrl, registryRepo } from '../core/registry.ts';
@@ -102,7 +102,12 @@ export async function publishCommand(dirArg: string | undefined, opts: PublishOp
   if (await ghReady()) {
     const canPush = await ghCanPush(repo);
     const target = canPush ? repo : await task(`Forking ${repo}`, () => ghFork(repo));
-    await task(`Pushing ${branch}`, () => pushBranch(workdir, `https://github.com/${target}.git`, branch, true)).catch(pushFailed(branch));
+    const replaced = await task(`Pushing ${branch}`, () => pushBranch(workdir, `https://github.com/${target}.git`, branch, true)).catch(pushFailed(branch));
+    const open = replaced ? await ghFindPr(repo, branch) : undefined;
+    if (open) {
+      ui.outro(`Pull request updated with the new commit: ${pc.cyan(open)}`);
+      return;
+    }
     const url = await task('Opening the pull request', () =>
       ghCreatePr({ repo, base: REGISTRY_BRANCH, head: `${target.split('/')[0]}:${branch}`, title, body }),
     );
@@ -113,15 +118,20 @@ export async function publishCommand(dirArg: string | undefined, opts: PublishOp
   const pushUrl = opts.fork ?? `git@github.com:${repo}.git`;
   const headOwner = opts.fork ? ownerFromGitUrl(opts.fork) : owner;
   if (!headOwner) throw new UserError(`Can't tell the GitHub owner from --fork ${opts.fork}.`, 'Use a URL like https://github.com/you/AI-Skill-Manager.git');
-  await task(`Pushing ${branch}`, () => pushBranch(workdir, pushUrl, branch, false)).catch(pushFailed(branch));
-  ui.outro(`Pushed. Open the pull request here:\n${pc.cyan(compareUrl(repo, REGISTRY_BRANCH, headOwner, branch))}`);
+  const replaced = await task(`Pushing ${branch}`, () => pushBranch(workdir, pushUrl, branch, false)).catch(pushFailed(branch));
+  const link = pc.cyan(compareUrl(repo, REGISTRY_BRANCH, headOwner, branch));
+  ui.outro(
+    replaced
+      ? `Pushed a new commit to ${branch}. If its pull request is open, it's updated; if not, open one here:\n${link}`
+      : `Pushed. Open the pull request here:\n${link}`,
+  );
 }
 
 function pushFailed(branch: string) {
   return (e: unknown): never => {
     const message = (e as Error).message;
-    if (/rejected|non-fast-forward|already exists/i.test(message)) {
-      throw new UserError(`The branch ${branch} already exists on GitHub with different commits.`, 'Delete it on GitHub, or bump the version and publish again.');
+    if (/stale info|rejected/i.test(message)) {
+      throw new UserError(`Someone else pushed to ${branch} while you were publishing.`, 'Run publish again to replace it with your version.');
     }
     throw new UserError(
       `Couldn't push ${branch}: ${message}`,

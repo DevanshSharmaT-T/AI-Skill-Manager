@@ -51,6 +51,25 @@ test('publishing commits the skill on a branch off Athenaeum and pushes it', asy
   expect(await commitSkill(workdir, skill, 'publish/greeter-again', 'again')).toBe(false);
 });
 
+test('publishing again after a fix replaces the publish branch, so the open PR updates', async () => {
+  const { root, remote } = registry();
+  const workdir = path.join(root, 'cache');
+  const branch = 'publish/greeter-1.0.0';
+  const skill = await loadSkillDir(GREETER, { requireSkillYaml: true });
+
+  await syncAthenaeum(remote, workdir);
+  await commitSkill(workdir, skill, branch, 'first try');
+  expect(await pushBranch(workdir, remote, branch, false)).toBe(false);
+
+  // Fix the skill without changing its version, then publish again.
+  const fixed = { ...skill, files: skill.files.map((f) => (f.path === 'SKILL.md' ? { ...f, data: new TextEncoder().encode(new TextDecoder().decode(f.data) + '\nFixed.\n') } : f)) };
+  await syncAthenaeum(remote, workdir);
+  await commitSkill(workdir, fixed, branch, 'second try');
+  expect(await pushBranch(workdir, remote, branch, false)).toBe(true);
+  expect(git(root, '--git-dir', remote, 'log', '-1', '--format=%s', branch)).toBe('second try');
+  expect(git(root, '--git-dir', remote, 'show', `${branch}:skills/greeter/SKILL.md`)).toContain('Fixed.');
+});
+
 test('a registry without an Athenaeum branch gets a clear error', async () => {
   const { root, remote } = registry(false);
   expect(syncAthenaeum(remote, path.join(root, 'cache'))).rejects.toThrow('has no Athenaeum branch');
