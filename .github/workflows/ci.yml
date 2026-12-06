@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  push:
+    branches: [main, develop, 'release/**']
+  pull_request:
+    branches: [main, develop, 'release/**']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      # actions/checkout can't fetch this repo: its commit IDs are SHA-256.
+      - name: Check out
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch -q --depth 1 origin "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - name: The CLI ships to plain Node, so its source can't use Bun-only APIs
+        run: "! grep -rnE '\\bBun\\.' packages/cli/src"
+      - run: bun run test
+      - run: bun run build
+      - name: Run the build with plain Node
+        run: |
+          node packages/cli/dist/index.js --version
+          node packages/cli/dist/index.js --help > /dev/null
