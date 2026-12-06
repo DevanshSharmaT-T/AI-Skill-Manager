@@ -1,17 +1,52 @@
 name: release
 
-# Push a tag like v0.2.0 on main to publish athenaeum-cli to npm.
+# Push a release/<version> branch (e.g. release/1.2.0) to publish athenaeum-cli <version> to npm
+# and tag it v<version>. Pushing again after the version is published does nothing.
 on:
   push:
-    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+    branches: ['release/**']
 
-permissions:
-  contents: read
-  id-token: write # npm trusted publishing: no npm token is stored in the repo
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
-  npm:
+  check:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      published: ${{ steps.version.outputs.published }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Version from the branch name
+        id: version
+        run: |
+          version="${GITHUB_REF_NAME#release/}"
+          version="${version#v}"
+          pkg=$(node -p "require('./packages/cli/package.json').version")
+          if [ "$version" != "$pkg" ]; then
+            echo "::error::Branch $GITHUB_REF_NAME is version $version but packages/cli/package.json says $pkg."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if npm view "athenaeum-cli@$version" version >/dev/null 2>&1; then
+            echo "athenaeum-cli $version is already on npm; nothing to publish."
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  publish:
+    needs: check
+    if: needs.check.outputs.published == 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # pushes the v<version> tag
+      id-token: write # npm trusted publishing: no npm token is stored in the repo
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
@@ -25,8 +60,10 @@ jobs:
       - run: bun run typecheck
       - run: bun run test
       - run: bun run build
-      - name: The tag must match the package version
-        run: test "v$(node -p "require('./packages/cli/package.json').version")" = "$GITHUB_REF_NAME"
       - run: node packages/cli/dist/index.js --version
       - run: npm publish --access public
         working-directory: packages/cli
+      - name: Tag the release
+        run: |
+          git tag "v$VERSION"
+          git push origin "v$VERSION"
