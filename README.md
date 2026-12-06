@@ -1,0 +1,160 @@
+# skill-manager
+
+Install, export and publish skills for AI coding agents: Claude Code, Cursor, GitHub Copilot, Gemini CLI, Codex and Zed.
+
+A skill is a folder with a `SKILL.md` file (the open [Agent Skills](https://agentskills.io) format) plus any scripts or reference files it needs. `skill-manager` copies skills into the folders your agents read, keeps track of what it installed, and lets you share your own skills as a single file or through the official registry.
+
+## Install
+
+```sh
+npm install -g athenaeum-cli   # the command is skill-manager
+skill-manager --help
+```
+
+Or run it once without installing: `npx athenaeum-cli add <skill>`.
+
+It needs Node.js 22.12 or newer. Installing from git repos and publishing also need `git`.
+
+From source: see [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
+
+## Quick start
+
+```sh
+skill-manager add                  # pick from the registry (asks project or global first)
+skill-manager add caveman          # or name it directly
+skill-manager list                 # what's installed here
+skill-manager update               # newer versions of your skills
+skill-manager upgrade              # newer version of skill-manager itself
+skill-manager remove caveman
+```
+
+`add` asks only what you didn't pass as flags:
+
+```
+$ skill-manager add caveman
+◇  Version              1.2.0 (latest)
+◇  Installation scope   Project
+◇  Project directory    ~/code/my-app
+◇  Which agents?        Claude Code, Cursor
+◇  Summary              every folder it will write, scripts it contains, checksum status
+◇  Install?             Yes
+└  Installed caveman@1.2.0 for Claude Code, Cursor · .athenaeum/skills-lock.json
+```
+
+## What you can add
+
+| Input | Example |
+|---|---|
+| Registry skill (any capitalization, optional version) | `caveman`, `Caveman`, `caveman@1.2.0`, `caveman@^1` |
+| GitHub repo | `owner/repo`, `owner/repo#v1.0.0` |
+| Any git URL, or a GitHub folder link | `https://github.com/o/r`, `git@github.com:o/r.git`, `https://github.com/o/r/tree/main/skills/foo` |
+| Local folder | `./my-skill`, `~/skills/collection` |
+| Package file or URL | `./caveman-1.2.0.skillpkg`, `https://…/caveman-1.2.0.skillpkg` |
+
+When a repo or folder holds several skills, you choose which ones (or pass `--skill <name>`, repeatable). Git repos with version tags (`v1.2.0`, or `<name>@1.2.0`) get a version picker. Without tags, the latest commit is installed.
+
+## Where skills go
+
+| Agent | Project folder | Global folder (`--scope global`) |
+|---|---|---|
+| Claude Code | `.claude/skills/<name>/` | `~/.claude/skills/<name>/` |
+| GitHub Copilot | `.github/skills/<name>/` | `~/.copilot/skills/<name>/` |
+| Cursor, Gemini CLI, Codex, Zed | `.agents/skills/<name>/` (one shared copy) | `~/.agents/skills/<name>/` |
+
+Agents are detected from their files (`.claude/`, `.cursor/`, `.gemini/`, …) and pre-selected.
+
+When you pick agents that use different folders, you choose an installation method:
+- **Symlink (recommended):** one copy goes in `.agents/skills/<name>/`, and Claude Code and Copilot get a symlink to it.
+- **Copy (`--copy`):** each agent folder gets its own copy.
+
+A skill folder that's already inside your project is never copied; agents get a symlink to it.
+
+Installing never runs anything from the skill. The installation summary shows every folder that will be written, and the safety check lists bundled scripts. It also flags risky patterns such as `curl | sh`, credential paths and prompt-injection wording; it's a quick local scan, not an audit. Folders that skill-manager didn't create, or that you edited, are never overwritten without asking.
+
+## Lockfile and teams
+
+Project installs are recorded in `.athenaeum/skills-lock.json`: source, exact version or commit, checksums and the agents each skill went to. Commit it. A teammate who clones the project runs:
+
+```sh
+skill-manager sync
+```
+
+That installs exactly the locked versions. Committing the installed folders themselves is optional. Global installs use `~/.config/skill-manager/global-lock.json`.
+
+## Writing and sharing skills
+
+```sh
+skill-manager init        # asks name, description, scope and agents, then creates it where they read it
+skill-manager export      # pick from the skills in your agents' folders → <name>-<version>.skillpkg
+skill-manager publish     # pick one and open a pull request to the registry
+```
+
+Where `init` puts the skill depends on how many agents you pick:
+
+| You pick | The skill goes to |
+|---|---|
+| One agent, e.g. Gemini CLI | that agent's folder: `.agents/skills/<name>/` |
+| Several agents | one copy in `.agents/skills/<name>/` (Cursor, Gemini CLI, Codex and Zed read it directly), with symlinks from `.claude/skills/<name>` and `.github/skills/<name>`. Edit it once and every agent sees the change. `/<name>` works in each agent. |
+| No agents | `.agents/skills/<name>/` only. `skill-manager add ./.agents/skills/<name> --agent claude-code` symlinks it into Claude Code later. |
+
+`init <path>` creates the skill in exactly that folder instead. Run it on a folder that already has a `SKILL.md` to add the `skill.yaml` it needs.
+
+`export` and `publish` without a path ask which agents to look in. They scan those agents' folders in this project and in your home folder. A path works too: one skill (`.claude/skills/foo`) or a folder of skills (`.claude/skills`). Skills you wrote by hand don't need a `skill.yaml` first: you're asked for a version and one is created.
+
+`.athenaeum/` is skill-manager's folder in your project. It holds the lockfile, so commit it.
+
+`SKILL.md` holds the name and description:
+
+```markdown
+---
+name: my-skill
+description: What it does and when the agent should use it.
+---
+# My Skill
+Instructions…
+```
+
+`skill.yaml` holds packaging info:
+
+```yaml
+version: 0.1.0                # required, semver
+displayName: My Skill
+author: Your Name
+license: MIT
+agents: [claude-code, cursor] # default: all
+tags: [writing]
+assets: ["scripts/**"]        # default: every file in the folder
+dependencies: { other-skill: ^1.0.0 }  # shown as a hint, not installed automatically
+minCliVersion: 0.1.0
+```
+
+Rules: the folder name must equal `name` (lowercase letters, digits and hyphens, at most 64 characters). No symlinks, no paths outside the folder, and at most 10 MB.
+
+A `.skillpkg` is a zip containing the skill files, a `manifest.json`, and a `SHA256SUMS` file that `add` checks before installing.
+
+## The registry
+
+The official registry is the [`Athenaeum`](https://github.com/DevanshSharmaT-T/AI-Skill-Manager/tree/Athenaeum) branch of this repo:
+
+- **What's on it:** skills only. The branch is protected, so every change arrives as a reviewed pull request.
+- **Publishing:** `skill-manager publish` opens that pull request, from a fork if you can't push to the repo. CI validates it. After it's merged, CI tags the version, attaches the `.skillpkg` to a GitHub Release and updates the `registry.json` index.
+- **Installing:** `skill-manager add <name>` downloads the index and package over HTTPS. It needs no git and no GitHub login.
+
+Publishing uses [GitHub CLI](https://cli.github.com) when it's installed and logged in. Without it, skill-manager pushes the branch itself and prints the link to open the pull request. Set `SKILL_MANAGER_REGISTRY=owner/repo` to use another registry, for example a fork for testing.
+
+## Commands
+
+| Command | |
+|---|---|
+| `add [source]` | install; without a source, pick from the registry or type any source (`--version`, `--scope`, `--dir`, `--agent`, `--skill`, `--copy`, `--yes`, `--force`, `--dry-run`) |
+| `list` / `ls` | installed skills; `--available` for the registry; `--json` |
+| `update [name]` | newer versions of installed skills; `--all` |
+| `upgrade` | upgrade skill-manager itself (npm, bun or pnpm installs); `--check` only reports |
+| `sync` | install exactly what the lockfile pins |
+| `remove <name>` / `rm` | uninstall; `--agent` to remove from one agent only |
+| `init [path]` | create a skill for your agents (`--agent`, `--scope`), or adopt a `SKILL.md` folder |
+| `validate [path]` | check a skill; `--json` |
+| `export [path]` | write `.skillpkg` files; picks from your agents' skills without a path (`--agent`, `--skill`, `--out`) |
+| `publish [path]` | pull request to the registry; `--bump`, `--fork`, `--dry-run` |
+
+In scripts and CI, nothing is asked. A missing answer stops with the flag to pass, and `--yes` accepts the defaults. With `--yes`, overwriting edited or unknown folders also needs `--force`.

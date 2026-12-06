@@ -1,0 +1,39 @@
+{
+  "name": "athenaeum-cli",
+  "version": "0.1.0",
+  "description": "skill-manager: install, export and publish AI agent skills (Claude Code, Cursor, Copilot, Gemini CLI, ...)",
+  "type": "module",
+  "bin": {
+    "skill-manager": "./dist/index.js"
+  },
+  "files": ["dist"],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DevanshSharmaT-T/AI-Skill-Manager.git",
+    "directory": "packages/cli"
+  },
+  "keywords": ["agent-skills", "claude-code", "cursor", "copilot", "skills", "cli"],
+  "scripts": {
+    "build": "bun build ./src/index.ts --target=node --format=esm --outdir=dist && chmod +x dist/index.js",
+    "dev": "bun run src/index.ts",
+    "test": "bun test",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
+  },
+  "devDependencies": {
+    "@clack/prompts": "^1.9.0",
+    "@types/bun": "^1.4.5",
+    "@types/node": "^26.6.11",
+    "@types/semver": "^7.8.0",
+    "commander": "^15.1.0",
+    "fflate": "^0.8.3",
+    "picocolors": "^1.1.1",
+    "semver": "^7.8.6",
+    "tinyglobby": "^0.2.17",
+    "typescript": "^7.0.2",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  }
+}
