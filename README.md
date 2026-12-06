@@ -205,3 +205,9 @@ Publishing uses [GitHub CLI](https://cli.github.com) when it's installed and log
 | `publish [path]` | pull request to the registry; `--bump`, `--fork`, `--dry-run` |
 
 In scripts and CI, nothing is asked. A missing answer stops with the flag to pass, and `--yes` accepts the defaults. With `--yes`, overwriting edited or unknown folders also needs `--force`.
+
+## License
+
+[MIT](LICENSE) © 2026 Devansh Sharma and the Athenaeum Skill Manager contributors.
+
+Skills in the registry belong to their authors. Each one states its own license in its `skill.yaml`.
