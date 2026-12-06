@@ -19,7 +19,13 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       published: ${{ steps.version.outputs.published }}
     steps:
-      - uses: actions/checkout@v5
+      # actions/checkout can't fetch this repo: its commit IDs are SHA-256.
+      - name: Check out
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch -q --depth 1 origin "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
       - name: Version from the branch name
         id: version
         run: |
@@ -48,7 +54,13 @@ jobs:
     env:
       VERSION: ${{ needs.check.outputs.version }}
     steps:
-      - uses: actions/checkout@v5
+      # actions/checkout can't fetch this repo: its commit IDs are SHA-256.
+      - name: Check out
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch -q --depth 1 origin "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
       - uses: oven-sh/setup-bun@v2
       - uses: actions/setup-node@v5
         with:
@@ -64,6 +76,9 @@ jobs:
       - run: npm publish --access public
         working-directory: packages/cli
       - name: Tag the release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
           git tag "v$VERSION"
-          git push origin "v$VERSION"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin "v$VERSION"
