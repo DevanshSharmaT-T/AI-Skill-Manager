@@ -1,6 +1,6 @@
 {
   "name": "athenaeum-cli",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "skill-manager: install, export and publish AI agent skills (Claude Code, Cursor, Copilot, Gemini CLI, ...)",
   "type": "module",
   "bin": {
