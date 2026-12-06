@@ -1,0 +1,5 @@
+version: 1.0.0
+displayName: Greeter
+author: Test Author
+agents: [claude-code, cursor, copilot, gemini-cli, codex, zed]
+tags: [example]
