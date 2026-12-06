@@ -51,6 +51,16 @@ export async function commitSkill(workdir: string, skill: LoadedSkill, branch: s
   return true;
 }
 
-export async function pushBranch(workdir: string, remoteUrl: string, branch: string, useGhCredentials: boolean): Promise<void> {
-  await git([...(useGhCredentials ? GH_CREDENTIALS : []), 'push', '-q', remoteUrl, `${branch}:refs/heads/${branch}`], { cwd: workdir });
+/**
+ * Pushes the publish branch. publish/<name>-<version> belongs to skill-manager, so re-publishing replaces it
+ * and an open pull request picks up the new commit. The lease refuses the push if someone else pushed to the
+ * branch since we looked. Returns true when it replaced an existing branch.
+ */
+export async function pushBranch(workdir: string, remoteUrl: string, branch: string, useGhCredentials: boolean): Promise<boolean> {
+  const creds = useGhCredentials ? GH_CREDENTIALS : [];
+  const ref = `refs/heads/${branch}`;
+  const { stdout } = await git([...creds, 'ls-remote', remoteUrl, ref], { cwd: workdir });
+  const current = stdout.split('\t')[0]?.trim() ?? '';
+  await git([...creds, 'push', '-q', `--force-with-lease=${ref}:${current}`, remoteUrl, `${branch}:${ref}`], { cwd: workdir });
+  return current !== '';
 }

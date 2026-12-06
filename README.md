@@ -1,4 +1,12 @@
-# skill-manager
+```text
+ █████╗ ████████╗██╗  ██╗███████╗███╗   ██╗ █████╗ ███████╗██╗   ██╗███╗   ███╗
+██╔══██╗╚══██╔══╝██║  ██║██╔════╝████╗  ██║██╔══██╗██╔════╝██║   ██║████╗ ████║
+███████║   ██║   ███████║█████╗  ██╔██╗ ██║███████║█████╗  ██║   ██║██╔████╔██║
+██╔══██║   ██║   ██╔══██║██╔══╝  ██║╚██╗██║██╔══██║██╔══╝  ██║   ██║██║╚██╔╝██║
+██║  ██║   ██║   ██║  ██║███████╗██║ ╚████║██║  ██║███████╗╚██████╔╝██║ ╚═╝ ██║
+╚═╝  ╚═╝   ╚═╝   ╚═╝  ╚═╝╚══════╝╚═╝  ╚═══╝╚═╝  ╚═╝╚══════╝ ╚═════╝ ╚═╝     ╚═╝
+                           S K I L L   M A N A G E R
+```
 
 Install, export and publish skills for AI coding agents: Claude Code, Cursor, GitHub Copilot, Gemini CLI, Codex and Zed.
 
@@ -28,17 +36,56 @@ skill-manager upgrade              # newer version of skill-manager itself
 skill-manager remove caveman
 ```
 
-`add` asks only what you didn't pass as flags:
+`add` asks only what you didn't pass as flags, and shows what it will do before it writes anything:
 
-```
+```text
 $ skill-manager add caveman
-◇  Version              1.2.0 (latest)
-◇  Installation scope   Project
-◇  Project directory    ~/code/my-app
-◇  Which agents?        Claude Code, Cursor
-◇  Summary              every folder it will write, scripts it contains, checksum status
-◇  Install?             Yes
-└  Installed caveman@1.2.0 for Claude Code, Cursor · .athenaeum/skills-lock.json
+┌   Athenaeum Skill Manager  v1.0.0
+│
+◇  Source: caveman from the registry (DevanshSharmaT-T/AI-Skill-Manager)
+◇  Skill index loaded
+◇  Downloaded caveman@1.2.0
+●  Skill: caveman 1.2.0
+│  Terse caveman voice: answer first, fluff gone, every technical fact kept.
+◇  Installation scope
+│  Project
+◇  Project directory
+│  ~/code/my-app
+◇  Detected 2 of 6 supported agents in ~/code/my-app: Claude Code, Cursor
+◇  Which agents do you want to install to?
+│  Claude Code, Cursor
+◇  Installation method
+│  Symlink (Recommended)
+◇  Installation Summary ──────────────────────────────────────────────────────────────╮
+│                                                                                     │
+│  caveman@1.2.0  registry (DevanshSharmaT-T/AI-Skill-Manager)  ✓ checksum verified   │
+│                                                                                     │
+│  + .agents/skills/caveman/  2 files, 7.5 KB                                         │
+│      read by Cursor                                                                 │
+│      symlink → Claude Code (.claude/skills/caveman/)                                │
+│                                                                                     │
+├─────────────────────────────────────────────────────────────────────────────────────╯
+◇  Safety Check ──────────────────────────────────────╮
+│                                                     │
+│  caveman  ✓ Low risk                                │
+│    Source   official registry · checksum verified   │
+│    Scripts  none                                    │
+│    Findings none                                    │
+│                                                     │
+│  A quick local scan, not a security audit.          │
+│                                                     │
+├─────────────────────────────────────────────────────╯
+◇  Proceed with installation?
+│  Yes
+◇  Installation complete · recorded in .athenaeum/skills-lock.json
+◇  Installed 1 skill ─────────────────────────────────────╮
+│                                                         │
+│  ✓ caveman (copied) → .agents/skills/caveman/  Cursor   │
+│    ✓ symlinked → .claude/skills/caveman/  Claude Code   │
+│                                                         │
+├─────────────────────────────────────────────────────────╯
+│  Tip: type /caveman in Claude Code.
+└  Done! Review skills before use; they run with your agents' permissions.
 ```
 
 ## What you can add
@@ -158,3 +205,9 @@ Publishing uses [GitHub CLI](https://cli.github.com) when it's installed and log
 | `publish [path]` | pull request to the registry; `--bump`, `--fork`, `--dry-run` |
 
 In scripts and CI, nothing is asked. A missing answer stops with the flag to pass, and `--yes` accepts the defaults. With `--yes`, overwriting edited or unknown folders also needs `--force`.
+
+## License
+
+[MIT](LICENSE) © 2026 Devansh Sharma and the Athenaeum Skill Manager contributors.
+
+Skills in the registry belong to their authors. Each one states its own license in its `skill.yaml`.
