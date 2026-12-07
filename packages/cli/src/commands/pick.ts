@@ -113,12 +113,12 @@ export async function ensureSkillYaml(dir: string, opts: { version?: string; yes
   const version = (
     await decide(opts.version, {
       yes: opts.yes,
-      fallback: '0.1.0',
+      fallback: '1.0.0',
       flag: '--version <x.y.z>',
       what: `a version for ${header.name} (it has no skill.yaml yet)`,
       ask: () =>
         ui.text(`${header.name} has no skill.yaml yet. Which version is it?`, {
-          initialValue: '0.1.0',
+          initialValue: '1.0.0',
           validate: (v) => (semver.valid(v.trim()) === v.trim() ? undefined : 'Use a version like 1.0.0'),
         }),
     })
