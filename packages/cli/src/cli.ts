@@ -119,7 +119,7 @@ Examples:
     .option('--description <text>', 'what the skill does and when to use it')
     .option('-a, --agent <id>', 'agent to create it for (repeatable); the others get a symlink to one copy', collect)
     .addOption(scopeOption())
-    .option('--version <version>', 'starting version (default: 0.1.0)')
+    .option('--version <version>', 'starting version (default: 1.0.0)')
     .action((dir: string | undefined, opts) => initCommand(dir, opts));
 
   program

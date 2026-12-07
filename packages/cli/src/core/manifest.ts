@@ -156,7 +156,7 @@ export function renderSkillYaml(fields: { version: string; displayName?: string;
     `agents: [${fields.agents.join(', ')}]`,
     'tags: []',
     '# assets: ["scripts/**", "references/**"]   # default: every file in this folder',
-    '# minCliVersion: 0.1.0',
+    '# minCliVersion: 1.0.0',
   ];
   return lines.join('\n') + '\n';
 }

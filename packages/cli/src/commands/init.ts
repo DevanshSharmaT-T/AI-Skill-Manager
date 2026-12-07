@@ -32,7 +32,7 @@ const nameRule = (v: string) => (SLUG_RE.test(v) && v.length <= 64 ? undefined :
  */
 export async function initCommand(dirArg: string | undefined, opts: InitOptions): Promise<void> {
   ui.intro();
-  const version = opts.version ?? '0.1.0';
+  const version = opts.version ?? '1.0.0';
   if (semver.valid(version) !== version) throw new UserError(`--version must look like 1.0.0 (got "${version}").`);
   if (dirArg) return initInFolder(path.resolve(expandHome(dirArg)), version, opts);
 
