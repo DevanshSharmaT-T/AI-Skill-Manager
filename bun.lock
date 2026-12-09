@@ -7,9 +7,9 @@
     },
     "packages/cli": {
       "name": "athenaeum-cli",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "bin": {
-        "skill-manager": "./dist/index.js",
+        "skill-manager": "dist/index.js",
       },
       "devDependencies": {
         "@clack/prompts": "^1.9.0",
