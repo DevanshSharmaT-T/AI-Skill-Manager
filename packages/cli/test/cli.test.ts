@@ -174,10 +174,10 @@ describe('init and validate', () => {
     const home = tmpDir();
     const r = cli(['init', 'my-skill', '--description', 'Does a thing. Use when asked.'], { cwd, home });
     expect(r.code).toBe(0);
-    expect(fs.readFileSync(path.join(cwd, 'my-skill/skill.yaml'), 'utf8')).toContain('version: 0.1.0');
-    expect(cli(['validate', 'my-skill'], { cwd, home }).out).toContain('my-skill@0.1.0 is valid');
+    expect(fs.readFileSync(path.join(cwd, 'my-skill/skill.yaml'), 'utf8')).toContain('version: 1.0.0');
+    expect(cli(['validate', 'my-skill'], { cwd, home }).out).toContain('my-skill@1.0.0 is valid');
     expect(cli(['export', 'my-skill'], { cwd, home }).code).toBe(0);
-    expect(fs.existsSync(path.join(cwd, 'my-skill-0.1.0.skillpkg'))).toBe(true);
+    expect(fs.existsSync(path.join(cwd, 'my-skill-1.0.0.skillpkg'))).toBe(true);
   });
 
   test('init adopts a folder that already has a SKILL.md', () => {
