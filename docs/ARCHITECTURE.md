@@ -10,10 +10,10 @@
 
 | Branch | Contents | Changes arrive by |
 |---|---|---|
-| `develop` | CLI source, docs, `ci.yml`, `release.yml`, and `validate.yml` (the check for `Athenaeum` PRs) | normal development |
+| `develop` | CLI source, docs, `ci.yml`, `release.yml` | normal development |
 | `release/<version>` | a CLI release; pushing it publishes to npm | branched off `develop` |
 | `master` | the latest released CLI | merged from `release/<version>` |
-| `Athenaeum` | `skills/<name>/`, README, `publish.yml` | pull requests only (protected) |
+| `Athenaeum` | `skills/<name>/`, README, `CODEOWNERS`, `validate.yml`, `publish.yml` | pull requests only (protected) |
 
 The CLI branches and `Athenaeum` are never merged into each other. Built files (`<name>-<version>.skillpkg` packages and `registry.json`) live on GitHub Releases, never in a branch.
 
@@ -142,7 +142,7 @@ publish ./my-skill
  ├ copy → skills/<slug>/, commit
  ├ push with gh: to the repo, or an automatic fork
  └ open PR ─────────────────────► PR (base: Athenaeum)
-                                  ├ validate.yml from master (required check)
+                                  ├ validate.yml (required check)
                                   │   schema · slug = folder = name
                                   │   version > latest tag
                                   │   safe paths · size cap
