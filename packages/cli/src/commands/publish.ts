@@ -6,7 +6,7 @@ import { commitSkill, pushBranch, syncAthenaeum } from '../core/athenaeum.ts';
 import { CancelledError, UserError } from '../core/errors.ts';
 import { formatBytes, totalSize } from '../core/fsutil.ts';
 import { ensureGit, lsRemoteTags } from '../core/git.ts';
-import { compareUrl, ghCanPush, ghCreatePr, ghFindPr, ghFork, ghReady, ownerFromGitUrl } from '../core/github.ts';
+import { ensureGh, ghCanPush, ghCreatePr, ghFindPr, ghFork } from '../core/github.ts';
 import { writeSkillYamlVersion } from '../core/manifest.ts';
 import { cacheDir, displayPath } from '../core/paths.ts';
 import { REGISTRY_BRANCH, registryGitUrl, registryRepo } from '../core/registry.ts';
@@ -20,7 +20,6 @@ type Bump = 'patch' | 'minor' | 'major';
 
 export interface PublishOptions {
   bump?: Bump;
-  fork?: string;
   yes?: boolean;
   dryRun?: boolean;
   agent?: string[];
@@ -30,6 +29,8 @@ export interface PublishOptions {
 
 export async function publishCommand(dirArg: string | undefined, opts: PublishOptions): Promise<void> {
   ui.intro();
+  await ensureGit();
+  if (!opts.dryRun) await ensureGh();
   const [dir] = (await pickSkillDirs(dirArg, opts, 'publish', false)) as [string];
   await ensureSkillYaml(dir, { version: opts.version, yes: opts.yes });
   let result = await validateSkillDir(dir);
@@ -37,7 +38,6 @@ export async function publishCommand(dirArg: string | undefined, opts: PublishOp
     printProblems(result);
     throw new UserError(`Can't publish ${displayPath(dir)} until the problems above are fixed.`);
   }
-  await ensureGit();
   const repo = registryRepo();
   const gitUrl = registryGitUrl(repo);
   const slug = result.meta.slug;
@@ -86,7 +86,6 @@ export async function publishCommand(dirArg: string | undefined, opts: PublishOp
   });
   if (!go) throw new CancelledError();
 
-  const [owner] = repo.split('/') as [string, string];
   const title = `skill(${slug}): publish ${version}`;
   const body = [
     `Publishes **${slug}** ${version}${latest ? ` (was ${latest})` : ' (new skill)'}.`,
@@ -99,32 +98,18 @@ export async function publishCommand(dirArg: string | undefined, opts: PublishOp
     `Opened with skill-manager ${CLI_VERSION}.`,
   ].join('\n');
 
-  if (await ghReady()) {
-    const canPush = await ghCanPush(repo);
-    const target = canPush ? repo : await task(`Forking ${repo}`, () => ghFork(repo));
-    const replaced = await task(`Pushing ${branch}`, () => pushBranch(workdir, `https://github.com/${target}.git`, branch, true)).catch(pushFailed(branch));
-    const open = replaced ? await ghFindPr(repo, branch) : undefined;
-    if (open) {
-      ui.outro(`Pull request updated with the new commit: ${pc.cyan(open)}`);
-      return;
-    }
-    const url = await task('Opening the pull request', () =>
-      ghCreatePr({ repo, base: REGISTRY_BRANCH, head: `${target.split('/')[0]}:${branch}`, title, body }),
-    );
-    ui.outro(`Pull request opened: ${pc.cyan(url)}`);
+  const canPush = await ghCanPush(repo);
+  const target = canPush ? repo : await task(`Forking ${repo}`, () => ghFork(repo));
+  const replaced = await task(`Pushing ${branch}`, () => pushBranch(workdir, `https://github.com/${target}.git`, branch, true)).catch(pushFailed(branch));
+  const open = replaced ? await ghFindPr(repo, branch) : undefined;
+  if (open) {
+    ui.outro(`Pull request updated with the new commit: ${pc.cyan(open)}`);
     return;
   }
-
-  const pushUrl = opts.fork ?? `git@github.com:${repo}.git`;
-  const headOwner = opts.fork ? ownerFromGitUrl(opts.fork) : owner;
-  if (!headOwner) throw new UserError(`Can't tell the GitHub owner from --fork ${opts.fork}.`, 'Use a URL like https://github.com/you/AI-Skill-Manager.git');
-  const replaced = await task(`Pushing ${branch}`, () => pushBranch(workdir, pushUrl, branch, false)).catch(pushFailed(branch));
-  const link = pc.cyan(compareUrl(repo, REGISTRY_BRANCH, headOwner, branch));
-  ui.outro(
-    replaced
-      ? `Pushed a new commit to ${branch}. If its pull request is open, it's updated; if not, open one here:\n${link}`
-      : `Pushed. Open the pull request here:\n${link}`,
+  const url = await task('Opening the pull request', () =>
+    ghCreatePr({ repo, base: REGISTRY_BRANCH, head: `${target.split('/')[0]}:${branch}`, title, body }),
   );
+  ui.outro(`Pull request opened: ${pc.cyan(url)}`);
 }
 
 function pushFailed(branch: string) {
@@ -135,7 +120,7 @@ function pushFailed(branch: string) {
     }
     throw new UserError(
       `Couldn't push ${branch}: ${message}`,
-      'Install GitHub CLI and run "gh auth login", or fork the repo on GitHub and pass --fork <your-fork-url>.',
+      'Check that "gh auth status" shows a login with access to the repo, then run publish again.',
     );
   };
 }

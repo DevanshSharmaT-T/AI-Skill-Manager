@@ -187,7 +187,7 @@ The official registry is the [`Athenaeum`](https://github.com/DevanshSharmaT-T/A
 - **Publishing:** `skill-manager publish` opens that pull request, from a fork if you can't push to the repo. CI validates it. After it's merged, CI tags the version, attaches the `.skillpkg` to a GitHub Release and updates the `registry.json` index.
 - **Installing:** `skill-manager add <name>` downloads the index and package over HTTPS. It needs no git and no GitHub login.
 
-Publishing uses [GitHub CLI](https://cli.github.com) when it's installed and logged in. Without it, skill-manager pushes the branch itself and prints the link to open the pull request. Set `SKILL_MANAGER_REGISTRY=owner/repo` to use another registry, for example a fork for testing.
+Publishing needs [GitHub CLI](https://cli.github.com), installed and logged in with `gh auth login`. `publish` checks for it before doing anything else. Set `SKILL_MANAGER_REGISTRY=owner/repo` to use another registry, for example a fork for testing.
 
 ## Commands
 
@@ -202,7 +202,7 @@ Publishing uses [GitHub CLI](https://cli.github.com) when it's installed and log
 | `init [path]` | create a skill for your agents (`--agent`, `--scope`), or adopt a `SKILL.md` folder |
 | `validate [path]` | check a skill; `--json` |
 | `export [path]` | write `.skillpkg` files; picks from your agents' skills without a path (`--agent`, `--skill`, `--out`) |
-| `publish [path]` | pull request to the registry; `--bump`, `--fork`, `--dry-run` |
+| `publish [path]` | pull request to the registry; `--bump`, `--dry-run` |
 
 In scripts and CI, nothing is asked. A missing answer stops with the flag to pass, and `--yes` accepts the defaults. With `--yes`, overwriting edited or unknown folders also needs `--force`.
 
