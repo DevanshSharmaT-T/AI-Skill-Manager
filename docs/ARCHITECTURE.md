@@ -10,10 +10,12 @@
 
 | Branch | Contents | Changes arrive by |
 |---|---|---|
-| `main` | CLI source, docs, `ci.yml`, `release.yml` | normal development |
+| `develop` | CLI source, docs, `ci.yml`, `release.yml` | normal development |
+| `release/<version>` | a CLI release; pushing it publishes to npm | branched off `develop` |
+| `master` | the latest released CLI | merged from `release/<version>` |
 | `Athenaeum` | `skills/<name>/`, README, `validate.yml`, `publish.yml` | pull requests only (protected) |
 
-The two branches are never merged. Built files (`<name>-<version>.skillpkg` packages and `registry.json`) live on GitHub Releases, never in a branch.
+The CLI branches and `Athenaeum` are never merged into each other. Built files (`<name>-<version>.skillpkg` packages and `registry.json`) live on GitHub Releases, never in a branch.
 
 ## Agents
 
@@ -138,7 +140,7 @@ publish ./my-skill
  ├ refresh Athenaeum cache
  ├ branch publish/<slug>-<ver>-<id>
  ├ copy → skills/<slug>/, commit
- ├ push to origin, or your fork
+ ├ push with gh: to the repo, or an automatic fork
  └ open PR ─────────────────────► PR (base: Athenaeum)
                                   ├ validate.yml (required check)
                                   │   schema · slug = folder = name
@@ -175,17 +177,17 @@ remove <slug> [--agent a]
 
 ### E. Releasing and installing the tool
 ```
-main ── every PR/push ──► ci.yml       typecheck · test · build · run dist with node
+develop / master ── every PR/push ──► ci.yml   typecheck · test · build · run dist with node
  │
- └── tag vX.Y.Z ──► release.yml        build · smoke test · npm publish (OIDC)
-                       │
-                       ├──► npm: athenaeum-cli ──► npm i -g athenaeum-cli   → skill-manager
-                       │                           npx athenaeum-cli add caveman
-                       └──► same tag pinned by Athenaeum CI (CLI_REF) for validate + export
+ └── push release/X.Y.Z ──► release.yml   test · build · npm publish (OIDC) · tag vX.Y.Z
+                            │
+                            ├──► npm: athenaeum-cli ──► npm i -g athenaeum-cli   → skill-manager
+                            │                           npx athenaeum-cli add caveman
+                            └──► same tag pinned by Athenaeum CI (CLI_REF) for validate + export
 
 contributors   git clone … → bun install → cd packages/cli → bun run build → npm link
 ```
-Skill updates never pass through this diagram: `Athenaeum` is never merged into `main`, and new skills don't need a tool release.
+Skill updates never pass through this diagram: `Athenaeum` is never merged into the CLI branches, and new skills don't need a tool release.
 
 ### F. Example session
 ```
