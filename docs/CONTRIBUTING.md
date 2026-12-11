@@ -2,14 +2,16 @@
 
 ## How the repo is organized
 
-This repo has two branches that are never merged into each other:
+The CLI and the skills live on separate branches that are never merged into each other:
 
 | Branch | Holds | Protected |
 |---|---|---|
-| `main` | the `skill-manager` CLI (`packages/cli`), docs, CI and release workflows | no |
+| `develop` | day-to-day work on the `skill-manager` CLI (`packages/cli`), docs, CI and release workflows | no |
+| `release/<version>` | a CLI release being prepared; pushing it publishes to npm | no |
+| `master` | the latest released CLI | no |
 | `Athenaeum` | only skills (`skills/<name>/`), its README, and the workflows that check and release them | yes |
 
-A new skill or skill version reaches users without any change to `main` and without a new CLI release, because the CLI downloads the registry index each time it runs.
+A new skill or skill version reaches users without any change to the CLI branches and without a new CLI release, because the CLI downloads the registry index each time it runs.
 
 ## Working on the CLI
 
@@ -31,9 +33,10 @@ The published CLI runs on plain Node, not Bun, so `packages/cli/src` must not us
 
 ## Releasing the CLI
 
-1. Bump `version` in `packages/cli/package.json`.
-2. Commit, then tag and push: `git tag v0.2.0 && git push origin main v0.2.0`.
-3. `release.yml` runs the tests and publishes `athenaeum-cli` to npm.
+1. Branch off `develop`: `git switch -c release/1.2.0 develop`.
+2. Set `version` in `packages/cli/package.json` to the same version, run `bun install` to update `bun.lock`, and commit.
+3. Push the branch: `git push -u origin release/1.2.0`. `release.yml` checks that the branch name and `package.json` agree, runs the type checks, tests and build, publishes `athenaeum-cli` to npm, then tags the commit `v1.2.0`. If that version is already on npm, it does nothing.
+4. Merge the release branch into `master` and back into `develop`.
 
 The first release has to be published by hand. This also claims the npm name.
 
@@ -53,7 +56,7 @@ Then on npmjs.com, open `athenaeum-cli` → Settings → Trusted publishing, and
    git add . && git commit -m "Start the Athenaeum skills registry"
    git push -u origin Athenaeum
    ```
-   Both workflows use the CLI at the tag in `CLI_REF` (e.g. `v0.1.0`), so release the CLI first.
+   Both workflows use the CLI at the tag in `CLI_REF` (currently `v1.0.0`), so that tag must exist first. The repo's commit IDs are SHA-256, which `actions/checkout` can't fetch, so the workflows check out with plain `git`.
 2. **Protect it:** Settings → Rules → Rulesets → New branch ruleset, targeting `Athenaeum`:
    - Require a pull request before merging, with **0** required approvals. GitHub never lets you approve your own pull request. Merging already needs write access, which only you have.
    - Require status checks to pass: add `validate`, and tick "Require branches to be up to date before merging".
