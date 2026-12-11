@@ -1,0 +1,102 @@
+name: publish
+
+# After each merge into Athenaeum: release every skill version that isn't released yet, then update
+# registry.json. Nothing is ever committed back to Athenaeum.
+on:
+  push:
+    branches: [Athenaeum]
+  workflow_dispatch:
+    inputs:
+      rebuild-index:
+        description: Rebuild registry.json from every release instead of updating it
+        type: boolean
+        default: false
+
+concurrency:
+  group: athenaeum-publish
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  CLI_REF: v1.0.0 # keep in sync with validate.yml
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      # actions/checkout can't fetch this repo: its commit IDs are SHA-256.
+      - name: Check out Athenaeum
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch -q --tags origin "+refs/heads/Athenaeum:refs/remotes/origin/Athenaeum"
+          git checkout -q --detach "$GITHUB_SHA"
+
+      - name: Check out skill-manager ${{ env.CLI_REF }}
+        run: git clone -q --depth 1 --branch "$CLI_REF" "https://github.com/$GITHUB_REPOSITORY.git" _cli
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Build skill-manager
+        run: |
+          cd _cli
+          bun install --frozen-lockfile
+          bun run build
+
+      - name: Release new skill versions
+        run: |
+          set -euo pipefail
+          sm() { node "$GITHUB_WORKSPACE/_cli/packages/cli/dist/index.js" "$@"; }
+          mkdir -p _pkgs
+          shopt -s nullglob
+          for dir in skills/*/; do
+            dir=${dir%/}
+            [ -f "$dir/SKILL.md" ] || continue
+            slug=$(basename "$dir")
+            version=$(sm validate "$dir" --json | jq -r '.meta.version // empty' || true)
+            if [ -z "$version" ]; then
+              sm validate "$dir" || true
+              echo "::error::$dir is invalid. Fix it in a new pull request."
+              exit 1
+            fi
+            tag="$slug@$version"
+            if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+              if ! git diff --quiet "$tag" "$GITHUB_SHA" -- "$dir"; then
+                echo "::error::$dir changed but $tag is already released. Raise the version in $dir/skill.yaml in a new pull request."
+                exit 1
+              fi
+              continue
+            fi
+            sm validate "$dir"
+            pkg="_pkgs/$slug-$version.skillpkg"
+            sm export "$dir" --out "$pkg" --tag "$tag"
+            gh release create "$tag" "$pkg" --target "$GITHUB_SHA" --title "$tag" \
+              --notes "Version $version of the $slug skill. Install it with: skill-manager add $slug@$version" --latest=false
+            echo "Released $tag"
+          done
+
+      - name: Update the registry index
+        env:
+          REBUILD: ${{ inputs.rebuild-index }}
+        run: |
+          set -euo pipefail
+          sm() { node "$GITHUB_WORKSPACE/_cli/packages/cli/dist/index.js" "$@"; }
+          args=(--skills-dir skills --repo "$GITHUB_REPOSITORY" --out registry.json)
+          if [ "$REBUILD" = "true" ]; then
+            gh release list --limit 1000 --json tagName --jq '.[].tagName | select(contains("@"))' |
+              while read -r tag; do gh release download "$tag" --pattern '*.skillpkg' --dir _pkgs --clobber; done
+          elif gh release view registry >/dev/null 2>&1; then
+            gh release download registry --pattern registry.json --dir _previous --clobber
+            args+=(--previous _previous/registry.json)
+          fi
+          shopt -s nullglob
+          for pkg in _pkgs/*.skillpkg; do args+=(--package "$pkg"); done
+          sm registry-index "${args[@]}"
+          if ! gh release view registry >/dev/null 2>&1; then
+            gh release create registry --target "$GITHUB_SHA" --title "Skill registry index" --latest=false \
+              --notes "registry.json lists every released skill. It is updated automatically after each merge into Athenaeum."
+          fi
+          gh release upload registry registry.json --clobber
