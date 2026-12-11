@@ -7,7 +7,7 @@
     },
     "packages/cli": {
       "name": "athenaeum-cli",
-      "version": "1.0.1",
+      "version": "1.2.0",
       "bin": {
         "skill-manager": "dist/index.js",
       },
