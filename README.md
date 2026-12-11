@@ -33,3 +33,4 @@ The `validate` check enforces these on every pull request:
 - The folder name must equal the `name` in `SKILL.md`. Names use lowercase letters, digits and hyphens, at most 64 characters.
 - `version` in `skill.yaml` is semver and must be higher than the skill's latest release. Every change to a skill needs a new version.
 - No symlinks, no paths outside the skill folder, and at most 10 MB per skill.
+
