@@ -19,7 +19,8 @@
   },
   "keywords": ["agent-skills", "claude-code", "cursor", "copilot", "skills", "cli"],
   "scripts": {
-    "build": "bun build ./src/index.ts --target=node --format=esm --outdir=dist && chmod +x dist/index.js",
+    "build": "bun build ./src/index.ts ./src/postinstall.ts --target=node --format=esm --outdir=dist && chmod +x dist/index.js",
+    "postinstall": "node dist/postinstall.js || exit 0",
     "dev": "bun run src/index.ts",
     "test": "bun test",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"

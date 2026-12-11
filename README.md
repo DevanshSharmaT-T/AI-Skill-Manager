@@ -15,9 +15,11 @@ A skill is a folder with a `SKILL.md` file (the open [Agent Skills](https://agen
 ## Install
 
 ```sh
-npm install -g athenaeum-cli   # the command is skill-manager
+npm install -g athenaeum-cli --allow-scripts=athenaeum-cli   # the command is skill-manager
 skill-manager --help
 ```
+
+If npm's global folder isn't on your `PATH` yet, the install adds it to your shell's startup file (`~/.zshrc`, `~/.bashrc` or fish's `conf.d`). New terminals pick it up; in the terminal you installed from, run the `source` line it prints once. npm 12 only runs that step with `--allow-scripts=athenaeum-cli`. Set `SKILL_MANAGER_NO_PATH_SETUP=1` to skip it.
 
 Or run it once without installing: `npx athenaeum-cli add <skill>`.
 
