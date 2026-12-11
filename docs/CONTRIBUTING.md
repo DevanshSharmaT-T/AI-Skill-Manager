@@ -59,7 +59,7 @@ Then on npmjs.com, open `athenaeum-cli` → Settings → Trusted publishing, and
    - Require status checks to pass: add `validate`, and tick "Require branches to be up to date before merging".
    - Block force pushes, and restrict deletions.
    - Leave the bypass list empty.
-3. **Optional:** install [GitHub CLI](https://cli.github.com) and run `gh auth login`. `skill-manager publish` then opens pull requests in one step.
+3. Install [GitHub CLI](https://cli.github.com) and run `gh auth login`. `skill-manager publish` needs it to push the branch and open the pull request.
 4. **Later, if you add collaborators** with write access, add a `CODEOWNERS` file containing `* @DevanshSharmaT-T`. Then require 1 approval and add yourself as a "pull requests only" bypass.
 
 ## How the registry CI works

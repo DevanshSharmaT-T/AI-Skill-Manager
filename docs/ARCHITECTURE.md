@@ -136,7 +136,7 @@ publish ./my-skill
  ├ validate (preflight)
  ├ version > latest? offer bump
  ├ refresh Athenaeum cache
- ├ branch publish/<slug>-<ver>
+ ├ branch publish/<slug>-<ver>-<id>
  ├ copy → skills/<slug>/, commit
  ├ push to origin, or your fork
  └ open PR ─────────────────────► PR (base: Athenaeum)

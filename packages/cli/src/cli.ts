@@ -151,7 +151,6 @@ Examples:
     .option('-s, --skill <name>', 'skill to publish', collect)
     .option('--version <version>', 'version to give a skill that has no skill.yaml yet')
     .addOption(new Option('--bump <part>', 'raise the version if it is already published').choices(['patch', 'minor', 'major']))
-    .option('--fork <git-url>', 'without GitHub CLI: push to this fork of the registry')
     .option('-y, --yes', "don't ask for confirmation")
     .option('--dry-run', 'commit locally but do not push')
     .action((dir: string | undefined, opts) => publishCommand(dir, opts));
