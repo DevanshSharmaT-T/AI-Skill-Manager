@@ -52,11 +52,11 @@ Then on npmjs.com, open `athenaeum-cli` → Settings → Trusted publishing, and
 1. **Create the branch with its own history,** before turning protection on. The prepared files are in the `.worktrees/athenaeum` folder if you used the setup in this repo. Otherwise:
    ```sh
    git switch --orphan Athenaeum
-   # add README.md, .github/workflows/validate.yml, .github/workflows/publish.yml
+   # add README.md, .github/CODEOWNERS, .github/workflows/publish.yml
    git add . && git commit -m "Start the Athenaeum skills registry"
    git push -u origin Athenaeum
    ```
-   Both workflows use the CLI at the tag in `CLI_REF` (currently `v1.0.0`), so that tag must exist first. The repo's commit IDs are SHA-256, which `actions/checkout` can't fetch, so the workflows check out with plain `git`.
+   `validate.yml` stays on `master` (see below). Both workflows use the CLI at the tag in `CLI_REF` (currently `v1.0.0`), so that tag must exist first. The repo's commit IDs are SHA-256, which `actions/checkout` can't fetch, so the workflows check out with plain `git`.
 2. **Protect it:** Settings → Rules → Rulesets → New branch ruleset, targeting `Athenaeum`:
    - Require a pull request before merging, with **0** required approvals. GitHub never lets you approve your own pull request. Merging already needs write access, which only you have.
    - Require status checks to pass: add `validate`, and tick "Require branches to be up to date before merging".
@@ -69,7 +69,7 @@ Then on npmjs.com, open `athenaeum-cli` → Settings → Trusted publishing, and
 
 **`validate.yml`** runs on every pull request into `Athenaeum`:
 
-- It uses `pull_request_target`, so the copy of the workflow already on `Athenaeum` judges the PR. A PR can't edit its own check.
+- It lives on `master`, not on `Athenaeum`: `pull_request_target` always runs the workflow file from the default branch. So a PR into `Athenaeum` can't edit its own check.
 - The PR's files are checked out as data and validated with the pinned CLI. Nothing from the PR is executed.
 - Each changed skill must pass `skill-manager validate`, and its version must be higher than its latest `<name>@x.y.z` tag.
 
