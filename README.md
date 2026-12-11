@@ -15,7 +15,7 @@ A skill is a folder with a `SKILL.md` file (the open [Agent Skills](https://agen
 ## Install
 
 ```sh
-npm install -g athenaeum-cli   # the command is skill-manager
+sudo npm install -g athenaeum-cli   # the command is skill-manager
 skill-manager --help
 ```
 
