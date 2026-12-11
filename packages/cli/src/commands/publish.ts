@@ -2,11 +2,11 @@ import path from 'node:path';
 import pc from 'picocolors';
 import semver from 'semver';
 import { CLI_VERSION } from '../version.ts';
-import { commitSkill, pushBranch, syncAthenaeum } from '../core/athenaeum.ts';
+import { commitSkill, publishBranch, pushBranch, syncAthenaeum } from '../core/athenaeum.ts';
 import { CancelledError, UserError } from '../core/errors.ts';
 import { formatBytes, totalSize } from '../core/fsutil.ts';
 import { ensureGit, lsRemoteTags } from '../core/git.ts';
-import { ensureGh, ghCanPush, ghCreatePr, ghFindPr, ghFork } from '../core/github.ts';
+import { ensureGh, ghCanPush, ghCreatePr, ghFork } from '../core/github.ts';
 import { writeSkillYamlVersion } from '../core/manifest.ts';
 import { cacheDir, displayPath } from '../core/paths.ts';
 import { REGISTRY_BRANCH, registryGitUrl, registryRepo } from '../core/registry.ts';
@@ -68,7 +68,7 @@ export async function publishCommand(dirArg: string | undefined, opts: PublishOp
   const version = meta.version!;
   ui.info(`${pc.bold(`${slug}@${version}`)}: ${result.files.length} files, ${formatBytes(totalSize(result.files))}${latest ? pc.dim(` (published: ${latest})`) : pc.dim(' (new skill)')}`);
 
-  const branch = `publish/${slug}-${version}`;
+  const branch = publishBranch(slug, version);
   const workdir = path.join(cacheDir(), 'athenaeum', repo.replace('/', '__'));
   await task(`Updating the local copy of ${REGISTRY_BRANCH}`, () => syncAthenaeum(gitUrl, workdir));
   const changed = await commitSkill(workdir, { meta, files: result.files }, branch, `skill(${slug}): publish ${version}`);
@@ -100,12 +100,7 @@ export async function publishCommand(dirArg: string | undefined, opts: PublishOp
 
   const canPush = await ghCanPush(repo);
   const target = canPush ? repo : await task(`Forking ${repo}`, () => ghFork(repo));
-  const replaced = await task(`Pushing ${branch}`, () => pushBranch(workdir, `https://github.com/${target}.git`, branch, true)).catch(pushFailed(branch));
-  const open = replaced ? await ghFindPr(repo, branch) : undefined;
-  if (open) {
-    ui.outro(`Pull request updated with the new commit: ${pc.cyan(open)}`);
-    return;
-  }
+  await task(`Pushing ${branch}`, () => pushBranch(workdir, `https://github.com/${target}.git`, branch, true)).catch(pushFailed(branch));
   const url = await task('Opening the pull request', () =>
     ghCreatePr({ repo, base: REGISTRY_BRANCH, head: `${target.split('/')[0]}:${branch}`, title, body }),
   );
@@ -114,12 +109,8 @@ export async function publishCommand(dirArg: string | undefined, opts: PublishOp
 
 function pushFailed(branch: string) {
   return (e: unknown): never => {
-    const message = (e as Error).message;
-    if (/stale info|rejected/i.test(message)) {
-      throw new UserError(`Someone else pushed to ${branch} while you were publishing.`, 'Run publish again to replace it with your version.');
-    }
     throw new UserError(
-      `Couldn't push ${branch}: ${message}`,
+      `Couldn't push ${branch}: ${(e as Error).message}`,
       'Check that "gh auth status" shows a login with access to the repo, then run publish again.',
     );
   };

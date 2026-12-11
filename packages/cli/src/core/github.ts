@@ -32,11 +32,5 @@ export async function ghCreatePr(args: { repo: string; base: string; head: strin
   return stdout.trim().split('\n').pop() ?? '';
 }
 
-/** URL of the open pull request whose head is `branch`, if there is one. */
-export async function ghFindPr(repo: string, branch: string): Promise<string | undefined> {
-  const r = await run('gh', ['pr', 'list', '--repo', repo, '--head', branch, '--state', 'open', '--json', 'url', '--jq', '.[0].url'], { allowFail: true });
-  return (r.code === 0 && r.stdout.trim()) || undefined;
-}
-
 /** Git options that make HTTPS pushes use the GitHub CLI's login. */
 export const GH_CREDENTIALS = ['-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential'];
