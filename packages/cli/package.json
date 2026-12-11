@@ -1,12 +1,12 @@
 {
   "name": "athenaeum-cli",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "skill-manager: install, export and publish AI agent skills (Claude Code, Cursor, Copilot, Gemini CLI, ...)",
   "license": "MIT",
   "author": "Devansh Sharma",
   "type": "module",
   "bin": {
-    "skill-manager": "./dist/index.js"
+    "skill-manager": "dist/index.js"
   },
   "files": ["dist"],
   "engines": {
@@ -19,7 +19,8 @@
   },
   "keywords": ["agent-skills", "claude-code", "cursor", "copilot", "skills", "cli"],
   "scripts": {
-    "build": "bun build ./src/index.ts --target=node --format=esm --outdir=dist && chmod +x dist/index.js",
+    "build": "bun build ./src/index.ts ./src/postinstall.ts --target=node --format=esm --outdir=dist && chmod +x dist/index.js",
+    "postinstall": "node dist/postinstall.js || exit 0",
     "dev": "bun run src/index.ts",
     "test": "bun test",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
