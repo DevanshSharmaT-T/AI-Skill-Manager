@@ -1,0 +1,9 @@
+# Packaging info for skill-manager. The name and description live in SKILL.md.
+version: 1.0.0
+displayName: Ultracave
+author: DevanshSharmaT_T
+# license: MIT
+agents: [claude-code, cursor, copilot, gemini-cli, codex, zed]
+tags: []
+# assets: ["scripts/**", "references/**"]   # default: every file in this folder
+# minCliVersion: 1.0.0
