@@ -148,6 +148,8 @@ Where `init` puts the skill depends on how many agents you pick:
 
 `init <path>` creates the skill in exactly that folder instead. Run it on a folder that already has a `SKILL.md` to add the `skill.yaml` it needs.
 
+If Claude Code (`claude`), Codex (`codex`) or Gemini CLI (`gemini`) is installed, `init` offers to have it write the instructions from the name and description. The agent runs once, without permission to edit files, and skill-manager writes its answer into `SKILL.md` for you to review. `--generate claude-code|codex|gemini-cli` picks one without asking; `--no-generate` skips the question.
+
 `export` and `publish` without a path ask which agents to look in. They scan those agents' folders in this project and in your home folder. A path works too: one skill (`.claude/skills/foo`) or a folder of skills (`.claude/skills`). Skills you wrote by hand don't need a `skill.yaml` first: you're asked for a version and one is created.
 
 `.athenaeum/` is skill-manager's folder in your project. It holds the lockfile, so commit it.
@@ -201,7 +203,7 @@ Publishing needs [GitHub CLI](https://cli.github.com), installed and logged in w
 | `upgrade` | upgrade skill-manager itself (npm, bun or pnpm installs); `--check` only reports |
 | `sync` | install exactly what the lockfile pins |
 | `remove <name>` / `rm` | uninstall; `--agent` to remove from one agent only |
-| `init [path]` | create a skill for your agents (`--agent`, `--scope`), or adopt a `SKILL.md` folder |
+| `init [path]` | create a skill for your agents (`--agent`, `--scope`, `--generate`), or adopt a `SKILL.md` folder |
 | `validate [path]` | check a skill; `--json` |
 | `export [path]` | write `.skillpkg` files; picks from your agents' skills without a path (`--agent`, `--skill`, `--out`) |
 | `publish [path]` | pull request to the registry; `--bump`, `--dry-run` |
