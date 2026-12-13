@@ -191,7 +191,7 @@ The official registry is the [`Athenaeum`](https://github.com/DevanshSharmaT-T/A
 - **Publishing:** `skill-manager publish` opens that pull request, from a fork if you can't push to the repo. CI validates it. After it's merged, CI tags the version, attaches the `.skillpkg` to a GitHub Release and updates the `registry.json` index.
 - **Installing:** `skill-manager add <name>` downloads the index and package over HTTPS. It needs no git and no GitHub login.
 
-Publishing needs [GitHub CLI](https://cli.github.com), installed and logged in with `gh auth login`. `publish` checks for it before doing anything else. Set `SKILL_MANAGER_REGISTRY=owner/repo` to use another registry, for example a fork for testing.
+Publishing uses [GitHub CLI](https://cli.github.com). If `gh` isn't installed, `publish` offers to download the official release for your system (checked against its published checksums, no admin rights needed) into skill-manager's own folder; your `PATH` isn't changed. If you aren't logged in, it starts the browser login: copy the one-time code and confirm it on GitHub. Without a terminal, pass `--yes` to allow the download and set `GH_TOKEN` to log in. Set `SKILL_MANAGER_REGISTRY=owner/repo` to use another registry, for example a fork for testing.
 
 ## Commands
 
