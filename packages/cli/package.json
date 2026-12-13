@@ -12,12 +12,14 @@
   "engines": {
     "node": ">=22.12"
   },
+  "homepage": "https://github.com/DevanshSharmaT-T/AI-Skill-Manager#readme",
+  "bugs": "https://github.com/DevanshSharmaT-T/AI-Skill-Manager/issues",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/DevanshSharmaT-T/AI-Skill-Manager.git",
     "directory": "packages/cli"
   },
-  "keywords": ["agent-skills", "claude-code", "cursor", "copilot", "skills", "cli"],
+  "keywords": ["agent-skills", "skills", "skill-manager", "claude-code", "claude-skills", "cursor", "copilot", "gemini-cli", "codex", "zed", "ai-agents", "skill-md", "cli"],
   "scripts": {
     "build": "bun build ./src/index.ts ./src/postinstall.ts --target=node --format=esm --outdir=dist && chmod +x dist/index.js",
     "postinstall": "node dist/postinstall.js || exit 0",

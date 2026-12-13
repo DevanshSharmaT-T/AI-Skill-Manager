@@ -1,10 +1,15 @@
 {
   "name": "ai-skills",
   "private": true,
-  "workspaces": ["packages/*"],
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "build": "bun run --filter athenaeum-cli build",
     "test": "bun run --filter athenaeum-cli test",
     "typecheck": "bun run --filter athenaeum-cli typecheck"
+  },
+  "dependencies": {
+    "athenaeum-cli": "^1.2.0"
   }
 }
