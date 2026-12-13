@@ -1,12 +1,4 @@
-```text
- █████╗ ████████╗██╗  ██╗███████╗███╗   ██╗ █████╗ ███████╗██╗   ██╗███╗   ███╗
-██╔══██╗╚══██╔══╝██║  ██║██╔════╝████╗  ██║██╔══██╗██╔════╝██║   ██║████╗ ████║
-███████║   ██║   ███████║█████╗  ██╔██╗ ██║███████║█████╗  ██║   ██║██╔████╔██║
-██╔══██║   ██║   ██╔══██║██╔══╝  ██║╚██╗██║██╔══██║██╔══╝  ██║   ██║██║╚██╔╝██║
-██║  ██║   ██║   ██║  ██║███████╗██║ ╚████║██║  ██║███████╗╚██████╔╝██║ ╚═╝ ██║
-╚═╝  ╚═╝   ╚═╝   ╚═╝  ╚═╝╚══════╝╚═╝  ╚═══╝╚═╝  ╚═╝╚══════╝ ╚═════╝ ╚═╝     ╚═╝
-                           S K I L L   M A N A G E R
-```
+<p align="center"><img src="docs/images/Cover.png" alt="Athenaeum Skill Manager" width="100%"></p>
 
 Install, export and publish skills for AI coding agents: Claude Code, Cursor, GitHub Copilot, Gemini CLI, Codex and Zed.
 
@@ -42,7 +34,7 @@ skill-manager remove caveman
 
 ```text
 $ skill-manager add caveman
-┌   Athenaeum Skill Manager  v1.2.0
+┌   Athenaeum Skill Manager  v1.2.1
 │
 ◇  Source: caveman from the registry (DevanshSharmaT-T/AI-Skill-Manager)
 ◇  Skill index loaded
@@ -176,7 +168,7 @@ agents: [claude-code, cursor] # default: all
 tags: [writing]
 assets: ["scripts/**"]        # default: every file in the folder
 dependencies: { other-skill: ^1.0.0 }  # shown as a hint, not installed automatically
-minCliVersion: 0.1.0
+minCliVersion: 1.2.0
 ```
 
 Rules: the folder name must equal `name` (lowercase letters, digits and hyphens, at most 64 characters). No symlinks, no paths outside the folder, and at most 10 MB.

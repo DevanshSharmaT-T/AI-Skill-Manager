@@ -1,7 +1,8 @@
 name: release
 
-# Push a release/<version> branch (e.g. release/1.2.0) to publish athenaeum-cli <version> to npm
-# and tag it v<version>. Pushing again after the version is published does nothing.
+# Push a release branch (e.g. release/1.2.0) to publish the version in packages/cli/package.json to npm
+# and tag it v<version>. The branch serves its whole minor line: 1.2.1 can ship from release/1.2.0.
+# Pushing again after the version is published does nothing.
 on:
   push:
     branches: ['release/**']
@@ -29,11 +30,13 @@ jobs:
       - name: Version from the branch name
         id: version
         run: |
-          version="${GITHUB_REF_NAME#release/}"
-          version="${version#v}"
-          pkg=$(node -p "require('./packages/cli/package.json').version")
-          if [ "$version" != "$pkg" ]; then
-            echo "::error::Branch $GITHUB_REF_NAME is version $version but packages/cli/package.json says $pkg."
+          line="${GITHUB_REF_NAME#release/}"
+          line="${line#v}"
+          version=$(node -p "require('./packages/cli/package.json').version")
+          # release/1.2 and release/1.2.0 both carry the 1.2 line, so patch releases reuse the branch.
+          minor=$(cut -d. -f1-2 <<<"$line")
+          if [ "$minor" != "$(cut -d. -f1-2 <<<"$version")" ]; then
+            echo "::error::Branch $GITHUB_REF_NAME is for $minor.x releases but packages/cli/package.json says $version."
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
