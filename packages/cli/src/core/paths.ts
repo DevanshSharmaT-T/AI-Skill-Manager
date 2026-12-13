@@ -32,6 +32,15 @@ export function cacheDir(): string {
   return path.join(process.env.XDG_CACHE_HOME || path.join(homeDir(), '.cache'), APP);
 }
 
+/** Programs skill-manager downloads for its own use, such as GitHub CLI. */
+export function dataDir(): string {
+  if (process.platform === 'win32') {
+    return path.join(process.env.LOCALAPPDATA ?? path.join(homeDir(), 'AppData', 'Local'), APP);
+  }
+  if (process.platform === 'darwin') return path.join(homeDir(), 'Library', 'Application Support', APP);
+  return path.join(process.env.XDG_DATA_HOME || path.join(homeDir(), '.local', 'share'), APP);
+}
+
 /** Nearest ancestor that has a skills lockfile or is a git work tree; falls back to `start`. */
 export function findProjectRoot(start: string): string {
   let dir = path.resolve(start);

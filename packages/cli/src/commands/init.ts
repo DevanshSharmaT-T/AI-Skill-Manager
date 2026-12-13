@@ -6,12 +6,13 @@ import type { Scope } from '../types.ts';
 import { agentIds, builtInAdapters, requireAdapter, sharedSkillsDir } from '../core/agents/registry.ts';
 import type { AgentAdapter } from '../core/agents/types.ts';
 import { UserError } from '../core/errors.ts';
+import { availableGenerators, generateBody, type Generator } from '../core/generate.ts';
 import { pathExists } from '../core/fsutil.ts';
 import { applyInstall, planInstall } from '../core/install.ts';
 import { lockFilePath, readLock, writeLock } from '../core/lockfile.ts';
 import { FrontmatterSchema, loadSkillDir, parseFrontmatter, renderSkillMd, renderSkillYaml, SKILL_FILE, SKILL_YAML, SLUG_RE } from '../core/manifest.ts';
 import { displayPath, expandHome, findProjectRoot, homeDir, toPosix } from '../core/paths.ts';
-import { decide, ui } from '../core/ui.ts';
+import { canPrompt, decide, task, ui } from '../core/ui.ts';
 import { gitUserName, titleCase } from './pick.ts';
 import { showDir } from './shared.ts';
 
@@ -21,6 +22,8 @@ export interface InitOptions {
   version?: string;
   agent?: string[];
   scope?: Scope;
+  /** Agent that writes the instructions (claude-code, codex, gemini-cli); false skips the question. */
+  generate?: string | boolean;
 }
 
 const nameRule = (v: string) => (SLUG_RE.test(v) && v.length <= 64 ? undefined : 'Use lowercase letters, digits and hyphens, like "my-skill"');
@@ -71,6 +74,7 @@ export async function initCommand(dirArg: string | undefined, opts: InitOptions)
 
   await writeNewSkill(home, name, description, version);
   ui.step(`Created ${showDir(home, scope, projectDir)}/ (${SKILL_FILE}, ${SKILL_YAML})`);
+  const generated = await writeInstructions(home, name, description, agents.map((a) => a.id), projectDir, opts);
 
   if (links.length) {
     const lockFile = lockFilePath(scope, projectDir);
@@ -90,7 +94,7 @@ export async function initCommand(dirArg: string | undefined, opts: InitOptions)
   ui.outro(
     [
       `${pc.green('Ready:')} type ${pc.cyan(`/${name}`)} in ${readers.map((a) => a.displayName).join(', ')}.`,
-      `Edit ${pc.cyan(`${where}/${SKILL_FILE}`)}${links.length ? ' (the symlinked agents see the change too)' : ''}.`,
+      `${generated ? 'Review' : 'Edit'} ${pc.cyan(`${where}/${SKILL_FILE}`)}${links.length ? ' (the symlinked agents see the change too)' : ''}.`,
       `Share it: ${pc.cyan(`skill-manager export ${where}`)} or ${pc.cyan(`skill-manager publish ${where}`)}`,
     ].join('\n'),
   );
@@ -130,6 +134,41 @@ async function writeNewSkill(dir: string, name: string, description: string, ver
   fs.writeFileSync(path.join(dir, SKILL_YAML), renderSkillYaml({ version, displayName: titleCase(name), author: await gitUserName(), agents: agentIds() }));
 }
 
+/**
+ * Offers to have an installed agent CLI (Claude Code, Codex or Gemini CLI) write the instructions from the
+ * name and description. Returns true when SKILL.md now holds generated instructions.
+ */
+async function writeInstructions(dir: string, name: string, description: string, agentIds: string[], cwd: string, opts: InitOptions): Promise<boolean> {
+  if (opts.generate === false) return false;
+  const gens = await availableGenerators(agentIds);
+  let gen: Generator | undefined;
+  if (typeof opts.generate === 'string') {
+    gen = gens.find((g) => g.agent === opts.generate);
+    if (!gen) throw new UserError(`--generate ${opts.generate}: that agent's CLI isn't installed.`, `Installed: ${gens.map((g) => g.agent).join(', ') || 'none'} (claude-code, codex and gemini-cli can write skills).`);
+  } else {
+    if (!gens.length || !canPrompt()) return false;
+    const pick = await ui.select<string>(
+      'Write the instructions with an AI agent?',
+      [
+        ...gens.map((g) => ({ value: g.agent, label: g.displayName, hint: `runs ${g.command} once, can't edit files` })),
+        { value: 'none', label: "No, I'll write them" },
+      ],
+      gens[0]!.agent,
+    );
+    gen = gens.find((g) => g.agent === pick);
+    if (!gen) return false;
+  }
+  const chosen = gen;
+  try {
+    const body = await task(`${chosen.displayName} is writing ${SKILL_FILE}`, () => generateBody(chosen, name, description, cwd), `${chosen.displayName} wrote ${SKILL_FILE}`);
+    fs.writeFileSync(path.join(dir, SKILL_FILE), renderSkillMd(name, description, titleCase(name), body));
+    return true;
+  } catch (e) {
+    ui.warn(`${chosen.displayName} couldn't write the instructions (${(e as Error).message}). ${SKILL_FILE} keeps the template.`);
+    return false;
+  }
+}
+
 /** `init <path>`: create a skill in that folder, or add skill.yaml to a folder that already has a SKILL.md. */
 async function initInFolder(dir: string, version: string, opts: InitOptions): Promise<void> {
   const skillMd = path.join(dir, SKILL_FILE);
@@ -137,6 +176,7 @@ async function initInFolder(dir: string, version: string, opts: InitOptions): Pr
     throw new UserError(`${displayPath(dir)} already has a ${SKILL_YAML}.`, 'Check it with: skill-manager validate');
   }
   let name: string;
+  let generated = false;
   if (fs.existsSync(skillMd)) {
     const header = FrontmatterSchema.safeParse(parseFrontmatter(fs.readFileSync(skillMd, 'utf8'))?.data);
     if (!header.success) {
@@ -156,12 +196,14 @@ async function initInFolder(dir: string, version: string, opts: InitOptions): Pr
       ask: () => ui.text('Skill name', { validate: nameRule }),
     });
     if (nameRule(name)) throw new UserError(`"${name}" isn't a valid skill name.`, 'Use lowercase letters, digits and hyphens, like "my-skill".');
-    await writeNewSkill(dir, name, await askDescription(opts), version);
+    const description = await askDescription(opts);
+    await writeNewSkill(dir, name, description, version);
     ui.step(`Created ${displayPath(dir)}/ (${SKILL_FILE}, ${SKILL_YAML})`);
+    generated = await writeInstructions(dir, name, description, [], process.cwd(), opts);
   }
   if (path.basename(dir) !== name) {
     ui.warn(`The folder is "${path.basename(dir)}" but the skill is "${name}". Rename the folder to "${name}" before exporting or publishing.`);
   }
   const rel = path.relative(process.cwd(), dir) || '.';
-  ui.outro(`Next: edit ${SKILL_FILE}, then ${pc.cyan(`skill-manager validate ${rel}`)} and ${pc.cyan(`skill-manager export ${rel}`)} or ${pc.cyan(`skill-manager publish ${rel}`)}`);
+  ui.outro(`Next: ${generated ? 'review' : 'edit'} ${SKILL_FILE}, then ${pc.cyan(`skill-manager validate ${rel}`)} and ${pc.cyan(`skill-manager export ${rel}`)} or ${pc.cyan(`skill-manager publish ${rel}`)}`);
 }

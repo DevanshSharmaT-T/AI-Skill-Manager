@@ -120,6 +120,8 @@ Examples:
     .option('-a, --agent <id>', 'agent to create it for (repeatable); the others get a symlink to one copy', collect)
     .addOption(scopeOption())
     .option('--version <version>', 'starting version (default: 1.0.0)')
+    .option('--generate <agent>', 'have this agent CLI write the instructions: claude-code, codex or gemini-cli')
+    .option('--no-generate', "don't offer to write the instructions with an AI agent")
     .action((dir: string | undefined, opts) => initCommand(dir, opts));
 
   program
