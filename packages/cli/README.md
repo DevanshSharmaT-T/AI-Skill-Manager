@@ -1,3 +1,5 @@
+<p align="center"><img src="https://raw.githubusercontent.com/DevanshSharmaT-T/AI-Skill-Manager/master/docs/images/Cover.png" alt="Athenaeum Skill Manager" width="100%"></p>
+
 # athenaeum-cli
 
 [![npm](https://img.shields.io/npm/v/athenaeum-cli?color=cb3837&label=npm)](https://www.npmjs.com/package/athenaeum-cli)
