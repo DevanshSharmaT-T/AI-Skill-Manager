@@ -148,6 +148,8 @@ Where `init` puts the skill depends on how many agents you pick:
 
 `init <path>` creates the skill in exactly that folder instead. Run it on a folder that already has a `SKILL.md` to add the `skill.yaml` it needs.
 
+If Claude Code (`claude`), Codex (`codex`) or Gemini CLI (`gemini`) is installed, `init` offers to have it write the instructions from the name and description. The agent runs once, without permission to edit files, and skill-manager writes its answer into `SKILL.md` for you to review. `--generate claude-code|codex|gemini-cli` picks one without asking; `--no-generate` skips the question.
+
 `export` and `publish` without a path ask which agents to look in. They scan those agents' folders in this project and in your home folder. A path works too: one skill (`.claude/skills/foo`) or a folder of skills (`.claude/skills`). Skills you wrote by hand don't need a `skill.yaml` first: you're asked for a version and one is created.
 
 `.athenaeum/` is skill-manager's folder in your project. It holds the lockfile, so commit it.
@@ -189,7 +191,7 @@ The official registry is the [`Athenaeum`](https://github.com/DevanshSharmaT-T/A
 - **Publishing:** `skill-manager publish` opens that pull request, from a fork if you can't push to the repo. CI validates it. After it's merged, CI tags the version, attaches the `.skillpkg` to a GitHub Release and updates the `registry.json` index.
 - **Installing:** `skill-manager add <name>` downloads the index and package over HTTPS. It needs no git and no GitHub login.
 
-Publishing needs [GitHub CLI](https://cli.github.com), installed and logged in with `gh auth login`. `publish` checks for it before doing anything else. Set `SKILL_MANAGER_REGISTRY=owner/repo` to use another registry, for example a fork for testing.
+Publishing uses [GitHub CLI](https://cli.github.com). If `gh` isn't installed, `publish` offers to download the official release for your system (checked against its published checksums, no admin rights needed) into skill-manager's own folder; your `PATH` isn't changed. If you aren't logged in, it starts the browser login: copy the one-time code and confirm it on GitHub. Without a terminal, pass `--yes` to allow the download and set `GH_TOKEN` to log in. Set `SKILL_MANAGER_REGISTRY=owner/repo` to use another registry, for example a fork for testing.
 
 ## Commands
 
@@ -201,7 +203,7 @@ Publishing needs [GitHub CLI](https://cli.github.com), installed and logged in w
 | `upgrade` | upgrade skill-manager itself (npm, bun or pnpm installs); `--check` only reports |
 | `sync` | install exactly what the lockfile pins |
 | `remove <name>` / `rm` | uninstall; `--agent` to remove from one agent only |
-| `init [path]` | create a skill for your agents (`--agent`, `--scope`), or adopt a `SKILL.md` folder |
+| `init [path]` | create a skill for your agents (`--agent`, `--scope`, `--generate`), or adopt a `SKILL.md` folder |
 | `validate [path]` | check a skill; `--json` |
 | `export [path]` | write `.skillpkg` files; picks from your agents' skills without a path (`--agent`, `--skill`, `--out`) |
 | `publish [path]` | pull request to the registry; `--bump`, `--dry-run` |

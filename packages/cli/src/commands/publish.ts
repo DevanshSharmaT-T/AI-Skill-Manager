@@ -30,7 +30,7 @@ export interface PublishOptions {
 export async function publishCommand(dirArg: string | undefined, opts: PublishOptions): Promise<void> {
   ui.intro();
   await ensureGit();
-  if (!opts.dryRun) await ensureGh();
+  if (!opts.dryRun) await ensureGh(opts.yes);
   const [dir] = (await pickSkillDirs(dirArg, opts, 'publish', false)) as [string];
   await ensureSkillYaml(dir, { version: opts.version, yes: opts.yes });
   let result = await validateSkillDir(dir);

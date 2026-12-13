@@ -5,7 +5,7 @@ import type { LoadedSkill } from '../types.ts';
 import { UserError } from './errors.ts';
 import { writeSkillFiles } from './fsutil.ts';
 import { CommandError, git } from './git.ts';
-import { GH_CREDENTIALS } from './github.ts';
+import { ghCredentials } from './github.ts';
 import { REGISTRY_BRANCH } from './registry.ts';
 
 /** Clones the registry's Athenaeum branch into `workdir` (a folder skill-manager owns), or refreshes it. */
@@ -59,6 +59,6 @@ export async function commitSkill(workdir: string, skill: LoadedSkill, branch: s
 
 /** Pushes the publish branch. Its name is new each time, so the push never replaces anything. */
 export async function pushBranch(workdir: string, remoteUrl: string, branch: string, useGhCredentials: boolean): Promise<void> {
-  const creds = useGhCredentials ? GH_CREDENTIALS : [];
+  const creds = useGhCredentials ? ghCredentials() : [];
   await git([...creds, 'push', '-q', remoteUrl, `${branch}:refs/heads/${branch}`], { cwd: workdir });
 }

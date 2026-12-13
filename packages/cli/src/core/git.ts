@@ -50,6 +50,15 @@ export function run(
 
 export const git = (args: string[], opts?: Parameters<typeof run>[2]) => run('git', args, opts);
 
+/** Runs a command attached to this terminal, so it can prompt the user; resolves with its exit code. */
+export function runInteractive(cmd: string, args: string[]): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(cmd, args, { stdio: 'inherit' });
+    child.on('error', reject);
+    child.on('close', (code) => resolve(code ?? 1));
+  });
+}
+
 export async function commandExists(cmd: string): Promise<boolean> {
   try {
     await run(cmd, ['--version']);

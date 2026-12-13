@@ -161,13 +161,12 @@ export function renderSkillYaml(fields: { version: string; displayName?: string;
   return lines.join('\n') + '\n';
 }
 
-export function renderSkillMd(name: string, description: string, title: string): string {
+/** A SKILL.md with the given header; `body` replaces the placeholder instructions. */
+export function renderSkillMd(name: string, description: string, title: string, body?: string): string {
+  const header = ['---', `name: ${name}`, `description: ${YAML.stringify(description, { lineWidth: 0 }).trim()}`, '---', ''];
+  if (body) return [...header, body].join('\n');
   return [
-    '---',
-    `name: ${name}`,
-    `description: ${YAML.stringify(description, { lineWidth: 0 }).trim()}`,
-    '---',
-    '',
+    ...header,
     `# ${title}`,
     '',
     'Describe what the agent should do, step by step.',
