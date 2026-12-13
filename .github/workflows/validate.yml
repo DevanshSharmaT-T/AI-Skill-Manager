@@ -1,9 +1,10 @@
 name: validate
 
-# This runs the copy of the workflow already on Athenaeum (pull_request_target), so a pull request
-# can't change the check that judges it. The PR's files are read as data; nothing from the PR runs.
+# Checks pull requests into the Athenaeum branch. It runs with a read-only token and no secrets. A pull
+# request runs its own copy of this file, so a PR that changes .github/ must be reviewed with care; the
+# required code-owner review covers that. The skills in the PR are read as data and never run.
 on:
-  pull_request_target:
+  pull_request:
     branches: [Athenaeum]
 
 permissions:
@@ -18,11 +19,14 @@ jobs:
     steps:
       # actions/checkout can't fetch this repo: its commit IDs are SHA-256.
       - name: Check out Athenaeum
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           git init -q --object-format=sha256 .
           git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
           git fetch -q --tags origin "+refs/heads/Athenaeum:refs/remotes/origin/Athenaeum"
-          git checkout -q --detach "$GITHUB_SHA"
+          # GITHUB_SHA is the PR's merge commit; the check compares against the PR's base on Athenaeum.
+          git checkout -q --detach "$BASE_SHA"
 
       - name: Check out skill-manager ${{ env.CLI_REF }}
         run: git clone -q --depth 1 --branch "$CLI_REF" "https://github.com/$GITHUB_REPOSITORY.git" _cli
