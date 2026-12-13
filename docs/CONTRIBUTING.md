@@ -33,19 +33,12 @@ The published CLI runs on plain Node, not Bun, so `packages/cli/src` must not us
 
 ## Releasing the CLI
 
-1. Branch off `develop`: `git switch -c release/1.2.0 develop`.
-2. Set `version` in `packages/cli/package.json` to the same version, run `bun install` to update `bun.lock`, and commit.
-3. Push the branch: `git push -u origin release/1.2.0`. `release.yml` checks that the branch name and `package.json` agree, runs the type checks, tests and build, publishes `athenaeum-cli` to npm, then tags the commit `v1.2.0`. If that version is already on npm, it does nothing.
-4. Merge the release branch into `master` and back into `develop`.
+1. **A new minor version** (1.3.0): branch off `develop` with `git switch -c release/1.3.0 develop`. **A patch** (1.3.1): reuse that branch. A release branch serves its whole minor line.
+2. Set `version` in `packages/cli/package.json`, run `bun install` to update `bun.lock`, and commit.
+3. Push the branch: `git push -u origin release/1.3.0`. `release.yml` checks that `package.json` is in the branch's minor line, runs the type checks, tests and build, publishes `athenaeum-cli` to npm, then tags the commit `v<version>`. If that version is already on npm, it does nothing.
+4. Merge the release branch into `master` with a pull request, and back into `develop`.
 
-The first release has to be published by hand. This also claims the npm name.
-
-```sh
-npm login
-cd packages/cli && bun run build && npm publish --access public
-```
-
-Then on npmjs.com, open `athenaeum-cli` → Settings → Trusted publishing, and add GitHub Actions with repository `DevanshSharmaT-T/AI-Skill-Manager` and workflow `release.yml`. After that, releases need no npm token.
+npm accepts these releases through trusted publishing: on npmjs.com, `athenaeum-cli` → Settings → Trusted publishing lists repository `DevanshSharmaT-T/AI-Skill-Manager`, workflow `release.yml`, with direct `npm publish` allowed. No npm token is stored anywhere.
 
 ## One-time setup of the Athenaeum branch
 
@@ -58,12 +51,12 @@ Then on npmjs.com, open `athenaeum-cli` → Settings → Trusted publishing, and
    ```
    Both workflows use the CLI at the tag in `CLI_REF` (currently `v1.0.0`), so that tag must exist first. The repo's commit IDs are SHA-256, which `actions/checkout` can't fetch, so the workflows check out with plain `git`.
 2. **Protect it:** Settings → Rules → Rulesets → New branch ruleset, targeting `Athenaeum`:
-   - Require a pull request before merging, with **0** required approvals. GitHub never lets you approve your own pull request. Merging already needs write access, which only you have.
+   - Require a pull request before merging, with **1** approval, **Require review from Code Owners**, **Dismiss stale approvals** and **Require approval of the most recent reviewable push**. `.github/CODEOWNERS` on `Athenaeum` lists who can approve.
    - Require status checks to pass: add `validate`, and tick "Require branches to be up to date before merging".
    - Block force pushes, and restrict deletions.
-   - Leave the bypass list empty.
+   - Bypass list: **Repository admin**, mode **For pull requests only**. GitHub never lets you approve your own pull request, so this is how the maintainer merges their own.
 3. `skill-manager publish` needs [GitHub CLI](https://cli.github.com) to push the branch and open the pull request. It downloads `gh` and runs the browser login itself when they're missing.
-4. **Later, if you add collaborators** with write access, add a `CODEOWNERS` file containing `* @DevanshSharmaT-T`. Then require 1 approval and add yourself as a "pull requests only" bypass.
+4. **To let more people merge,** add them as collaborators and to `.github/CODEOWNERS` on `Athenaeum`.
 
 ## How the registry CI works
 
