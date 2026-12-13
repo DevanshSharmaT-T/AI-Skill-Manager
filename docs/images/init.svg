@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="741" height="382" viewBox="0 0 741 382" role="img" aria-label="skill-manager init">
+<rect width="741" height="382" rx="10" fill="#1e1e2e"/>
+<rect width="741" height="32" rx="10" fill="#181825"/><rect y="22" width="741" height="10" fill="#181825"/>
+<circle cx="20" cy="16" r="6" fill="#f38ba8"/><circle cx="40" cy="16" r="6" fill="#f9e2af"/><circle cx="60" cy="16" r="6" fill="#a6e3a1"/>
+<text x="370.5" y="21" fill="#7f849c" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" text-anchor="middle">skill-manager init</text>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="14" xml:space="preserve">
+<text x="18.0" y="58" fill="#a6e3a1" textLength="8.4" lengthAdjust="spacingAndGlyphs">$</text>
+<text x="34.8" y="58" fill="#cdd6f4" textLength="151.2" lengthAdjust="spacingAndGlyphs">skill-manager init</text>
+<text x="18.0" y="78" fill="#7f849c" textLength="8.4" lengthAdjust="spacingAndGlyphs">┌</text>
+<text x="51.6" y="78" fill="#f9e2af" textLength="193.2" lengthAdjust="spacingAndGlyphs">Athenaeum Skill Manager</text>
+<text x="261.6" y="78" fill="#7f849c" textLength="50.4" lengthAdjust="spacingAndGlyphs">v1.2.0</text>
+<text x="18.0" y="98" fill="#7f849c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="18.0" y="118" fill="#a6e3a1" textLength="8.4" lengthAdjust="spacingAndGlyphs">◇</text>
+<text x="43.2" y="118" fill="#cdd6f4" textLength="84.0" lengthAdjust="spacingAndGlyphs">Skill name</text>
+<text x="18.0" y="138" fill="#7f849c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="43.2" y="138" fill="#cdd6f4" textLength="117.6" lengthAdjust="spacingAndGlyphs">commit-message</text>
+<text x="18.0" y="158" fill="#a6e3a1" textLength="8.4" lengthAdjust="spacingAndGlyphs">◇</text>
+<text x="43.2" y="158" fill="#cdd6f4" textLength="487.2" lengthAdjust="spacingAndGlyphs">What does this skill do, and when should the agent use it?</text>
+<text x="18.0" y="178" fill="#7f849c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="43.2" y="178" fill="#cdd6f4" textLength="411.6" lengthAdjust="spacingAndGlyphs">Writes a git commit message from the staged diff.</text>
+<text x="18.0" y="198" fill="#a6e3a1" textLength="8.4" lengthAdjust="spacingAndGlyphs">◇</text>
+<text x="43.2" y="198" fill="#cdd6f4" textLength="226.8" lengthAdjust="spacingAndGlyphs">Which agents should get it?</text>
+<text x="18.0" y="218" fill="#7f849c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="43.2" y="218" fill="#cdd6f4" textLength="92.4" lengthAdjust="spacingAndGlyphs">Claude Code</text>
+<text x="18.0" y="238" fill="#a6e3a1" textLength="8.4" lengthAdjust="spacingAndGlyphs">◇</text>
+<text x="43.2" y="238" fill="#cdd6f4" textLength="512.4" lengthAdjust="spacingAndGlyphs">Created .claude/skills/commit-message/ (SKILL.md, skill.yaml)</text>
+<text x="18.0" y="258" fill="#a6e3a1" textLength="8.4" lengthAdjust="spacingAndGlyphs">◇</text>
+<text x="43.2" y="258" fill="#cdd6f4" textLength="336.0" lengthAdjust="spacingAndGlyphs">Write the instructions with an AI agent?</text>
+<text x="18.0" y="278" fill="#7f849c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="43.2" y="278" fill="#89dceb" textLength="92.4" lengthAdjust="spacingAndGlyphs">Claude Code</text>
+<text x="152.4" y="278" fill="#7f849c" textLength="285.6" lengthAdjust="spacingAndGlyphs">runs claude once, can&#x27;t edit files</text>
+<text x="18.0" y="298" fill="#a6e3a1" textLength="8.4" lengthAdjust="spacingAndGlyphs">◇</text>
+<text x="43.2" y="298" fill="#cdd6f4" textLength="218.4" lengthAdjust="spacingAndGlyphs">Claude Code wrote SKILL.md</text>
+<text x="18.0" y="318" fill="#7f849c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="18.0" y="338" fill="#7f849c" textLength="8.4" lengthAdjust="spacingAndGlyphs">└</text>
+<text x="43.2" y="338" fill="#a6e3a1" textLength="50.4" lengthAdjust="spacingAndGlyphs">Ready:</text>
+<text x="102.0" y="338" fill="#cdd6f4" textLength="42.0" lengthAdjust="spacingAndGlyphs">type </text>
+<text x="144.0" y="338" fill="#89dceb" textLength="126.0" lengthAdjust="spacingAndGlyphs">/commit-message</text>
+<text x="278.4" y="338" fill="#cdd6f4" textLength="126.0" lengthAdjust="spacingAndGlyphs">in Claude Code.</text>
+<text x="43.2" y="358" fill="#cdd6f4" textLength="58.8" lengthAdjust="spacingAndGlyphs">Review </text>
+<text x="102.0" y="358" fill="#89dceb" textLength="319.2" lengthAdjust="spacingAndGlyphs">.claude/skills/commit-message/SKILL.md</text>
+<text x="421.2" y="358" fill="#cdd6f4" textLength="8.4" lengthAdjust="spacingAndGlyphs">.</text>
+</g></svg>
