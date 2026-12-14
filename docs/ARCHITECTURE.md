@@ -192,7 +192,7 @@ Skill updates never pass through this diagram: `Athenaeum` is never merged into 
 ### F. Example session
 ```
 $ skill-manager add Caveman
-┌  Athenaeum Skill Manager  v1.2.1
+┌  Athenaeum Skill Manager  v1.2.2
 │
 ◇  Found caveman (registry · Athenaeum)
 │  Teaches the agent to write extremely simple, blunt explanations.

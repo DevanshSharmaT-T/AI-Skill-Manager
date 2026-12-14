@@ -133,10 +133,15 @@ async function browse(opts: AddOptions, cleanups: Cleanups): Promise<Candidate[]
     if (stale) ui.warn("Couldn't reach the registry, so this uses the cached skill list.");
     const skills = Object.entries(index.skills);
     if (skills.length) {
-      names = await ui.multiselect(
+      names = await ui.searchMultiselect(
         `Which skills do you want to install? ${pc.dim(`(${skills.length} in ${repo})`)}`,
         [
-          ...skills.map(([slug, s]) => ({ value: slug, label: `${slug} ${pc.dim(s.latest)}`, hint: truncate(s.description, 60) })),
+          ...skills.map(([slug, s]) => ({
+            value: slug,
+            label: `${slug} ${pc.dim(s.latest)}`,
+            hint: truncate(s.description, 60),
+            search: [slug, s.displayName, s.description, ...s.tags].filter(Boolean).join(' '),
+          })),
           { value: OTHER, label: 'Another source…', hint: 'git URL, owner/repo, folder or .skillpkg' },
         ],
       );

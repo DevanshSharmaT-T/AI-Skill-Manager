@@ -75,7 +75,7 @@ Install for one project (the default) or for every project with `--scope global`
 
 | Command | What it does |
 |---|---|
-| `add [source]` | install skills; without a source, pick from the registry |
+| `add [source]` | install skills; without a source, search and pick from the registry |
 | `list` | installed skills; `--available` lists the registry |
 | `update [name]` | install newer versions; `--all` for every skill |
 | `sync` | install exactly what the lockfile pins |

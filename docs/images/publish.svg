@@ -8,7 +8,7 @@
 <text x="34.8" y="58" fill="#cdd6f4" textLength="319.2" lengthAdjust="spacingAndGlyphs">skill-manager publish ./commit-message</text>
 <text x="18.0" y="78" fill="#7f849c" textLength="8.4" lengthAdjust="spacingAndGlyphs">┌</text>
 <text x="51.6" y="78" fill="#f9e2af" textLength="193.2" lengthAdjust="spacingAndGlyphs">Athenaeum Skill Manager</text>
-<text x="261.6" y="78" fill="#7f849c" textLength="50.4" lengthAdjust="spacingAndGlyphs">v1.2.1</text>
+<text x="261.6" y="78" fill="#7f849c" textLength="50.4" lengthAdjust="spacingAndGlyphs">v1.2.2</text>
 <text x="18.0" y="98" fill="#7f849c" textLength="8.4" lengthAdjust="spacingAndGlyphs">│</text>
 <text x="18.0" y="118" fill="#a6e3a1" textLength="8.4" lengthAdjust="spacingAndGlyphs">◇</text>
 <text x="43.2" y="118" fill="#cdd6f4" textLength="579.6" lengthAdjust="spacingAndGlyphs">Publishing needs GitHub CLI (gh), which isn&#x27;t installed. Download it?</text>
