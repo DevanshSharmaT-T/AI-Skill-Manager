@@ -22,7 +22,7 @@ From source: see [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 ## Quick start
 
 ```sh
-skill-manager add                  # pick from the registry (asks project or global first)
+skill-manager add                  # search and pick from the registry (asks project or global first)
 skill-manager add caveman          # or name it directly
 skill-manager list                 # what's installed here
 skill-manager update               # newer versions of your skills
@@ -189,7 +189,7 @@ Publishing uses [GitHub CLI](https://cli.github.com). If `gh` isn't installed, `
 
 | Command | |
 |---|---|
-| `add [source]` | install; without a source, pick from the registry or type any source (`--version`, `--scope`, `--dir`, `--agent`, `--skill`, `--copy`, `--yes`, `--force`, `--dry-run`) |
+| `add [source]` | install; without a source, search and pick from the registry or type any source (`--version`, `--scope`, `--dir`, `--agent`, `--skill`, `--copy`, `--yes`, `--force`, `--dry-run`) |
 | `list` / `ls` | installed skills; `--available` for the registry; `--json` |
 | `update [name]` | newer versions of installed skills; `--all` |
 | `upgrade` | upgrade skill-manager itself (npm, bun or pnpm installs); `--check` only reports |
