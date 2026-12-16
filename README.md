@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/images/Cover.png" alt="Athenaeum Skill Manager" width="100%"></p>
+<p align="center"><img src="docs/images/athenaeum-social-preview-1280x640.png" alt="Athenaeum Skill Manager" width="100%"></p>
 
 Install, export and publish skills for AI coding agents: Claude Code, Cursor, GitHub Copilot, Gemini CLI, Codex and Zed.
 
