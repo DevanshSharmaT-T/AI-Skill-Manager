@@ -18,6 +18,17 @@ export interface Choice<T extends string> {
   hint?: string;
 }
 
+/** A choice for ui.searchMultiselect. `search` is the text typing matches against; without it, the choice always shows. */
+export interface SearchChoice<T extends string> extends Choice<T> {
+  search?: string;
+}
+
+/** True when every word typed appears somewhere in `text`, in any order and any case. */
+export function matchesSearch(typed: string, text: string): boolean {
+  const haystack = text.toLowerCase();
+  return typed.toLowerCase().split(/\s+/).filter(Boolean).every((word) => haystack.includes(word));
+}
+
 export const ui = {
   intro: () => {
     if (process.stdout.isTTY) console.log(banner());
@@ -37,6 +48,21 @@ export const ui = {
   },
   async multiselect<T extends string>(message: string, options: Choice<T>[], initialValues: T[] = [], required = true): Promise<T[]> {
     return unwrap<T[]>(await p.multiselect<T>({ message, options: options as never, initialValues, required }));
+  },
+  /** A multiselect with a search box: typing narrows the list, and choices stay selected while the search changes. */
+  async searchMultiselect<T extends string>(message: string, options: SearchChoice<T>[], maxItems = 10): Promise<T[]> {
+    return unwrap<T[]>(
+      await p.autocompleteMultiselect<T>({
+        message,
+        options: options.map(({ value, label, hint }) => ({ value, label, hint })) as never,
+        filter: (typed, option) => {
+          const text = options.find((o) => o.value === option.value)?.search;
+          return text === undefined || matchesSearch(typed, text);
+        },
+        maxItems,
+        required: true,
+      }),
+    );
   },
   async confirm(message: string, initialValue = true): Promise<boolean> {
     return unwrap<boolean>(await p.confirm({ message, initialValue }));

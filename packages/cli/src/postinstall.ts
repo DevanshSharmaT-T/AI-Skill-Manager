@@ -1,6 +1,8 @@
 // Runs after `npm install -g athenaeum-cli`. Never fails the install.
 import fs from 'node:fs';
 import os from 'node:os';
+import { setupCompletion } from './core/completion.ts';
+import { dataDir } from './core/paths.ts';
 import { setupPath } from './core/shellpath.ts';
 
 try {
@@ -19,6 +21,16 @@ try {
   }
 } catch {
   // Setting up PATH is a convenience; the install itself worked.
+}
+
+try {
+  const done = setupCompletion(process.env, process.platform, os.homedir(), dataDir());
+  if (done?.written && done.rcFile) {
+    const rc = done.rcFile.replace(os.homedir(), '~');
+    tell(`skill-manager: Tab completion added in ${rc}. New terminals have it; in this one, run: source ${rc}\n`);
+  }
+} catch {
+  // Same for tab completion.
 }
 
 /** npm hides the output of install scripts, so write to the terminal directly when there is one. */

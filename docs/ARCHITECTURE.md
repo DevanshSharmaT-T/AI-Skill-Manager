@@ -44,6 +44,8 @@ packages/cli/src
     ├── archive.ts         .skillpkg pack/unpack and its safety checks
     ├── lockfile.ts        .athenaeum/skills-lock.json
     ├── registry.ts        index download, cache and offline fallback
+    ├── markdown.ts        renders a SKILL.md body in the terminal for `info`
+    ├── completion.ts      Tab-completion scripts, candidates and setup
     ├── indexer.ts         registry.json builder used by CI
     ├── athenaeum.ts       publish: branch, commit, push
     ├── github.ts          GitHub CLI helpers
@@ -192,7 +194,7 @@ Skill updates never pass through this diagram: `Athenaeum` is never merged into 
 ### F. Example session
 ```
 $ skill-manager add Caveman
-┌  Athenaeum Skill Manager  v1.2.1
+┌  Athenaeum Skill Manager  v1.2.3
 │
 ◇  Found caveman (registry · Athenaeum)
 │  Teaches the agent to write extremely simple, blunt explanations.
