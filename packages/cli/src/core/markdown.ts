@@ -83,7 +83,7 @@ function table(rows: string[], width: number): string[] {
   return [line(header, pc.bold), pc.dim(widths.map((w) => '─'.repeat(w)).join('─┼─')), ...body.map((r) => line(r, plain))];
 }
 
-/** Renders a SKILL.md body for the terminal: headings, lists, quotes, code blocks and tables, wrapped to `width`. */
+/** Renders a SKILL.md body for the terminal: headings, lists, quotes, code blocks and tables, wrapped to `width`. Line breaks are kept. */
 export function renderMarkdown(md: string, width: number): string[] {
   const out: string[] = [];
   const lines = md.replace(/\r\n/g, '\n').split('\n');
@@ -91,8 +91,18 @@ export function renderMarkdown(md: string, width: number): string[] {
   const gap = () => {
     if (out.length && out[out.length - 1] !== '') out.push('');
   };
+  // Most SKILL.md files put one thought per line, so a line break is kept. A long line followed by more text is
+  // prose wrapped by hand and is joined, unless the next line starts a label such as "Good:".
   const flush = () => {
-    if (para.length) out.push(...wrap(inlineWords(para.join(' ')), width));
+    let text = '';
+    para.forEach((line, i) => {
+      text = text ? `${text} ${line}` : line;
+      const next = para[i + 1];
+      if (next === undefined || line.length < 60 || /^[A-Z][\w -]{0,20}:\s/.test(next)) {
+        out.push(...wrap(inlineWords(text), width));
+        text = '';
+      }
+    });
     para = [];
   };
   for (let i = 0; i < lines.length; i++) {
