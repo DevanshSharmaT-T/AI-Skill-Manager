@@ -75,7 +75,7 @@ Examples:
   program
     .command('info')
     .description("show everything about a skill: description, instructions, versions, files and safety check")
-    .argument('<name>', 'skill in your agent folders or the registry')
+    .argument('<name>', 'skill in your agent folders or the registry (press Tab to list them)')
     .option('--version <version>', 'show this registry version, e.g. 1.2.0 or ^1')
     .option('--registry', 'show the registry copy even when the skill is installed here')
     .addOption(scopeOption())

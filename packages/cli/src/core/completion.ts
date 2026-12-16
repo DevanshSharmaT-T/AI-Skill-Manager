@@ -1,5 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { agentIds } from './agents/registry.ts';
+import { findProjectRoot } from './paths.ts';
+import { cachedIndex, fetchIndex, registryRepo } from './registry.ts';
+import { scanSkills, skillRoots } from './scan.ts';
 import { PATH_MARKER } from './shellpath.ts';
 
 export const SHELLS = ['bash', 'zsh', 'fish'] as const;
@@ -52,6 +56,28 @@ export interface CompletionItem {
   value: string;
   description: string;
 }
+
+/** Skills in the agent folders of this project and the home folder, plus the registry's skills. */
+export async function skillCandidates(cwd: string, opts: { registry: boolean; local: boolean }): Promise<CompletionItem[]> {
+  const out = new Map<string, string>();
+  if (opts.local) {
+    for (const s of scanSkills(skillRoots(agentIds(), findProjectRoot(cwd)))) out.set(s.name, `local: ${oneLine(s.description)}`);
+  }
+  if (opts.registry) {
+    const repo = registryRepo();
+    // Pressing Tab must feel instant: use the cached index, and wait at most 1.5 s when there isn't one yet.
+    const index =
+      cachedIndex(repo) ??
+      (await Promise.race([fetchIndex(repo).then((r) => r.index, () => undefined), new Promise<undefined>((r) => setTimeout(() => r(undefined), 1500).unref())]));
+    for (const [slug, s] of Object.entries(index?.skills ?? {})) if (!out.has(slug)) out.set(slug, `Athenaeum: ${oneLine(s.description)}`);
+  }
+  return [...out].map(([value, description]) => ({ value, description })).sort((a, b) => a.value.localeCompare(b.value));
+}
+
+const oneLine = (s = '') => {
+  const line = s.replace(/\s+/g, ' ').trim();
+  return line.length > 80 ? line.slice(0, 79) + '…' : line;
+};
 
 export interface CompletionSetup {
   /** The file with the completion script. */

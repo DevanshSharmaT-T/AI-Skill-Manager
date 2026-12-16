@@ -84,6 +84,11 @@ function readCache(file: string): { fetchedAt: number; index: RegistryIndex } | 
   }
 }
 
+/** The cached registry index however old it is, without going online; for tab completion. */
+export function cachedIndex(repo: string): RegistryIndex | undefined {
+  return readCache(cacheFile(repo))?.index;
+}
+
 /** The registry index, from a 10-minute cache or GitHub; falls back to a stale cache when offline. */
 export async function fetchIndex(repo: string, opts: { refresh?: boolean } = {}): Promise<{ index: RegistryIndex; stale: boolean }> {
   const file = cacheFile(repo);

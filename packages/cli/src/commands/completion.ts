@@ -1,6 +1,6 @@
 import type { Command } from 'commander';
 import pc from 'picocolors';
-import { completionScript, type CompletionItem, detectShell, installCompletion, isShell, SHELLS } from '../core/completion.ts';
+import { completionScript, type CompletionItem, detectShell, installCompletion, isShell, SHELLS, skillCandidates } from '../core/completion.ts';
 import { UserError } from '../core/errors.ts';
 import { dataDir, displayPath, homeDir } from '../core/paths.ts';
 
@@ -41,6 +41,9 @@ export async function complete(program: Command, words: string[]): Promise<void>
     items = program.commands.filter((c) => !isHidden(c)).map((c) => ({ value: c.name(), description: c.description() }));
   } else if (sub && cur.startsWith('-')) {
     items = sub.options.filter((o) => o.long).map((o) => ({ value: o.long!, description: o.description }));
+  } else if (sub) {
+    const positional = before.slice(before.indexOf(before.find((w) => !w.startsWith('-'))!) + 1).filter((w) => !w.startsWith('-'));
+    if (positional.length === 0 && sub.name() === 'info') items = await skillCandidates(process.cwd(), { local: true, registry: true });
   }
   process.stdout.write(items.map((i) => `${i.value}\t${i.description.replace(/\s+/g, ' ')}\n`).join(''));
 }
