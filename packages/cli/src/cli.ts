@@ -74,7 +74,9 @@ Examples:
   program
     .command('info')
     .description("show everything about a skill: description, instructions, versions, files and safety check")
-    .argument('<name>', 'skill in the registry')
+    .argument('<name>', 'skill in your agent folders or the registry')
+    .addOption(scopeOption())
+    .addOption(dirOption())
     .option('--refresh', 'download the registry index even if a fresh copy is cached')
     .action((name: string, opts) => infoCommand(name, opts));
 

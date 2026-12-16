@@ -1,18 +1,23 @@
 import pc from 'picocolors';
 import semver from 'semver';
-import type { LoadedSkill } from '../types.ts';
-import { builtInAdapters } from '../core/agents/registry.ts';
+import type { LoadedSkill, Scope } from '../types.ts';
+import { agentIds, builtInAdapters } from '../core/agents/registry.ts';
 import { UserError } from '../core/errors.ts';
 import { type Cleanups, fetchRegistrySkill } from '../core/fetchers.ts';
-import { formatBytes, isScript, totalSize } from '../core/fsutil.ts';
-import { parseFrontmatter, SKILL_FILE } from '../core/manifest.ts';
+import { formatBytes, isScript, listFiles, readSkillFiles, totalSize } from '../core/fsutil.ts';
+import { findLockKey, lockFilePath, readLock } from '../core/lockfile.ts';
+import { parseFrontmatter, SKILL_FILE, loadSkillDir } from '../core/manifest.ts';
 import { renderMarkdown } from '../core/markdown.ts';
+import { displayPath, findProjectRoot } from '../core/paths.ts';
 import { fetchIndex, findSkill, type IndexSkill, registryRepo } from '../core/registry.ts';
 import { checkSafety } from '../core/safety.ts';
+import { type FoundSkill, scanSkills, skillRoots } from '../core/scan.ts';
 import { task } from '../core/ui.ts';
-import { RISK_LABEL } from './shared.ts';
+import { resolveDir, RISK_LABEL } from './shared.ts';
 
 export interface InfoOptions {
+  scope?: Scope;
+  dir?: string;
   refresh?: boolean;
 }
 
@@ -20,6 +25,8 @@ export interface InfoOptions {
 interface View {
   skill: LoadedSkill;
   version?: string;
+  /** Set when the skill was read from an agent folder on this machine. */
+  local?: FoundSkill;
   /** The registry's entry for this skill, when it has one. */
   registry?: { repo: string; slug: string; entry: IndexSkill; verified?: boolean };
 }
@@ -27,23 +34,58 @@ interface View {
 const MAX_FILES = 20;
 
 export async function infoCommand(name: string, opts: InfoOptions): Promise<void> {
+  const root = opts.dir ? resolveDir(opts.dir) : findProjectRoot(process.cwd());
+  const scopes: Scope[] = opts.scope ? [opts.scope] : ['project', 'global'];
+  const wanted = name.toLowerCase();
+  const localSkills = scanSkills(skillRoots(agentIds(), root, scopes));
+  const local = localSkills.find((s) => s.name.toLowerCase() === wanted);
+
   const repo = registryRepo();
   const { index } = await fetchIndex(repo, { refresh: opts.refresh });
   const found = findSkill(index, name);
-  if (!found) throw new UserError(`No skill called "${name}" in the registry (${repo}).`, 'See what is available: skill-manager list --available');
-  const [slug, entry] = found;
-  const version = entry.latest;
+  const registry = found ? { repo, slug: found[0], entry: found[1] } : undefined;
 
   let view: View;
-  const cleanups: Cleanups = [];
-  try {
-    const c = await task(`Downloading ${slug}@${version}`, () => fetchRegistrySkill(repo, slug, version, entry.versions[version]?.package, cleanups));
-    view = { skill: c.skill, version, registry: { repo, slug, entry, verified: c.verified } };
-  } finally {
-    for (const fn of cleanups) fn();
+  if (local) {
+    view = { skill: await readLocal(local), local, registry };
+    view.version = view.skill.meta.version ?? installedVersion(local.name, root, scopes);
+  } else if (registry) {
+    const version = registry.entry.latest;
+    const cleanups: Cleanups = [];
+    try {
+      const c = await task(`Downloading ${registry.slug}@${version}`, () =>
+        fetchRegistrySkill(repo, registry.slug, version, registry.entry.versions[version]?.package, cleanups),
+      );
+      view = { skill: c.skill, version, registry: { ...registry, verified: c.verified }, local: localSkills.find((s) => s.name === registry.slug) };
+    } finally {
+      for (const fn of cleanups) fn();
+    }
+  } else {
+    throw new UserError(`No skill called "${name}" in your agent folders or the registry (${repo}).`, 'See what is available: skill-manager list --available');
   }
 
   console.log(render(view).join('\n'));
+}
+
+/** Reads a skill from an agent folder, even a hand-written one that wouldn't pass `validate`. */
+async function readLocal(found: FoundSkill): Promise<LoadedSkill> {
+  try {
+    return await loadSkillDir(found.dir, { requireSkillYaml: false });
+  } catch {
+    return {
+      meta: { slug: found.name, description: found.description ?? '', tags: [], dependencies: {} },
+      files: readSkillFiles(found.dir, listFiles(found.dir)),
+    };
+  }
+}
+
+function installedVersion(name: string, root: string, scopes: Scope[]): string | undefined {
+  for (const scope of scopes) {
+    const lock = readLock(lockFilePath(scope, root));
+    const key = findLockKey(lock, name);
+    if (key && lock.skills[key]?.version) return lock.skills[key].version ?? undefined;
+  }
+  return undefined;
 }
 
 function bodyOf(skill: LoadedSkill): string {
@@ -72,12 +114,15 @@ function render(view: View): string[] {
   out.push('', ...renderMarkdown(meta.description, width), '');
 
   const rows: [string, string][] = [];
+  if (view.local) rows.push(['Installed', `${pc.magenta(view.local.places.join(', '))} ${pc.dim(displayPath(view.local.dir))}`]);
   if (view.registry) {
     const { entry } = view.registry;
     const versions = Object.keys(entry.versions).sort(semver.rcompare);
     const shown = versions.slice(0, 5).map((v) => (v === entry.latest ? `${pc.green(v)} ${pc.dim(`(latest, ${entry.versions[v]!.publishedAt.slice(0, 10)})`)}` : v));
     rows.push(['Registry', `Athenaeum ${pc.dim(view.registry.repo)}`]);
     rows.push(['Versions', shown.join(pc.dim(' · ')) + (versions.length > 5 ? pc.dim(` · ${versions.length - 5} more`) : '')]);
+  } else if (view.local) {
+    rows.push(['Registry', pc.dim('not in the registry')]);
   }
   if (meta.tags.length) rows.push(['Tags', meta.tags.join(', ')]);
   rows.push(['Agents', agentList(meta.agents)]);
@@ -103,7 +148,11 @@ function render(view: View): string[] {
   for (const f of safety.findings) out.push(`  ${pc.yellow('!')} ${f.file}: ${f.issue}`);
   out.push(pc.dim('  A quick local scan, not a security audit.'), '');
 
-  out.push(`Install: ${pc.cyan(`skill-manager add ${meta.slug}`)}`);
+  const latest = view.registry?.entry.latest;
+  if (!view.local) out.push(`Install: ${pc.cyan(`skill-manager add ${meta.slug}`)}`);
+  else if (latest && view.version && semver.valid(view.version) && semver.gt(latest, view.version)) {
+    out.push(`Update available: ${view.version} → ${pc.green(latest)}  ${pc.cyan(`skill-manager update ${meta.slug}`)}`);
+  }
   while (out[out.length - 1] === '') out.pop();
   return out;
 }
