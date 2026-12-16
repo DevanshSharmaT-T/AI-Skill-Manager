@@ -103,6 +103,7 @@ function render(view: View): string[] {
   for (const f of safety.findings) out.push(`  ${pc.yellow('!')} ${f.file}: ${f.issue}`);
   out.push(pc.dim('  A quick local scan, not a security audit.'), '');
 
+  out.push(`Install: ${pc.cyan(`skill-manager add ${meta.slug}`)}`);
   while (out[out.length - 1] === '') out.pop();
   return out;
 }
