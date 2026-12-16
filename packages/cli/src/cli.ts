@@ -1,5 +1,6 @@
 import { Command, Option } from 'commander';
 import { addCommand } from './commands/add.ts';
+import { completionCommand } from './commands/completion.ts';
 import { exportCommand } from './commands/export.ts';
 import { infoCommand } from './commands/info.ts';
 import { initCommand } from './commands/init.ts';
@@ -170,6 +171,12 @@ Examples:
     .option('-y, --yes', "don't ask for confirmation")
     .option('--dry-run', 'commit locally but do not push')
     .action((dir: string | undefined, opts) => publishCommand(dir, opts));
+
+  program
+    .command('completion')
+    .description('tab completion for bash, zsh or fish: prints the script to load from your shell startup file')
+    .argument('[shell]', 'bash, zsh or fish (default: your shell)')
+    .action((shell: string | undefined) => completionCommand(shell));
 
   program
     .command('registry-index', { hidden: true })

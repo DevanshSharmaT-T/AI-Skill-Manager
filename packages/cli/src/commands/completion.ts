@@ -1,5 +1,17 @@
 import type { Command } from 'commander';
-import { type CompletionItem } from '../core/completion.ts';
+import { completionScript, type CompletionItem, detectShell, isShell, SHELLS } from '../core/completion.ts';
+import { UserError } from '../core/errors.ts';
+
+export function completionCommand(shell: string | undefined): void {
+  const chosen = shell ?? detectShell(process.env);
+  if (!chosen || !isShell(chosen)) {
+    throw new UserError(
+      shell ? `Tab completion isn't available for ${shell}.` : "Couldn't tell which shell you use.",
+      `Pass one of: ${SHELLS.join(', ')}, e.g. skill-manager completion zsh`,
+    );
+  }
+  process.stdout.write(completionScript(chosen));
+}
 
 const isHidden = (c: Command) => (c as unknown as { _hidden?: boolean })._hidden === true;
 
