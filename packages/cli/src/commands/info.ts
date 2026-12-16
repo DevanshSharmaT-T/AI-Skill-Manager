@@ -66,11 +66,27 @@ export async function infoCommand(name: string, opts: InfoOptions): Promise<void
       for (const fn of cleanups) fn();
     }
   } else {
-    throw new UserError(`No skill called "${name}" in your agent folders or the registry (${repo}).`, 'See what is available: skill-manager list --available');
+    const names = [...new Set([...localSkills.map((s) => s.name), ...Object.keys(index.skills)])];
+    const close = names.filter((n) => n.includes(wanted) || wanted.includes(n) || distance(n, wanted) <= 2).slice(0, 5);
+    throw new UserError(
+      `No skill called "${name}" in your agent folders or the registry (${repo}).`,
+      close.length ? `Did you mean: ${close.join(', ')}?` : 'See what is available: skill-manager list --available',
+    );
   }
 
   if (opts.json) console.log(JSON.stringify(toJson(view), null, 2));
   else console.log(render(view).join('\n'));
+}
+
+/** Edit distance, to suggest the skill a typo meant. */
+function distance(a: string, b: string): number {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) row[j] = Math.min(prev[j]! + 1, row[j - 1]! + 1, prev[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = row;
+  }
+  return prev[b.length]!;
 }
 
 /** Reads a skill from an agent folder, even a hand-written one that wouldn't pass `validate`. */
