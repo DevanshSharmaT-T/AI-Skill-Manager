@@ -1,16 +1,28 @@
 import type { Command } from 'commander';
-import { completionScript, type CompletionItem, detectShell, isShell, SHELLS } from '../core/completion.ts';
+import pc from 'picocolors';
+import { completionScript, type CompletionItem, detectShell, installCompletion, isShell, SHELLS } from '../core/completion.ts';
 import { UserError } from '../core/errors.ts';
+import { dataDir, displayPath, homeDir } from '../core/paths.ts';
 
-export function completionCommand(shell: string | undefined): void {
+export interface CompletionOptions {
+  install?: boolean;
+}
+
+export function completionCommand(shell: string | undefined, opts: CompletionOptions): void {
   const chosen = shell ?? detectShell(process.env);
   if (!chosen || !isShell(chosen)) {
     throw new UserError(
       shell ? `Tab completion isn't available for ${shell}.` : "Couldn't tell which shell you use.",
-      `Pass one of: ${SHELLS.join(', ')}, e.g. skill-manager completion zsh`,
+      `Pass one of: ${SHELLS.join(', ')}, e.g. skill-manager completion zsh --install`,
     );
   }
-  process.stdout.write(completionScript(chosen));
+  if (!opts.install) {
+    process.stdout.write(completionScript(chosen));
+    return;
+  }
+  const done = installCompletion(chosen, process.env, process.platform, homeDir(), dataDir());
+  console.log(`${pc.green('✓')} Tab completion for ${chosen} is in ${displayPath(done.scriptFile)}${done.rcFile ? `, loaded from ${displayPath(done.rcFile)}` : ''}.`);
+  console.log(done.rcFile ? `New terminals have it. In this one, run: source ${displayPath(done.rcFile)}` : 'New terminals have it.');
 }
 
 const isHidden = (c: Command) => (c as unknown as { _hidden?: boolean })._hidden === true;

@@ -1,4 +1,6 @@
+import fs from 'node:fs';
 import path from 'node:path';
+import { PATH_MARKER } from './shellpath.ts';
 
 export const SHELLS = ['bash', 'zsh', 'fish'] as const;
 export type Shell = (typeof SHELLS)[number];
@@ -49,4 +51,40 @@ export function detectShell(env: NodeJS.ProcessEnv): Shell | undefined {
 export interface CompletionItem {
   value: string;
   description: string;
+}
+
+export interface CompletionSetup {
+  /** The file with the completion script. */
+  scriptFile: string;
+  /** The shell startup file that loads it; undefined for fish, which loads it by itself. */
+  rcFile?: string;
+  /** False when everything was already in place. */
+  written: boolean;
+}
+
+/**
+ * Installs tab completion for `shell`: writes the script and, for bash and zsh, adds one line that loads it to
+ * the startup file. Running it again only refreshes the script.
+ */
+export function installCompletion(shell: Shell, env: NodeJS.ProcessEnv, platform: NodeJS.Platform, home: string, dataDir: string): CompletionSetup {
+  if (shell === 'fish') {
+    const scriptFile = path.join(env.XDG_CONFIG_HOME || path.join(home, '.config'), 'fish', 'completions', 'skill-manager.fish');
+    return { scriptFile, written: writeIfChanged(scriptFile, completionScript(shell)) };
+  }
+  const scriptFile = path.join(dataDir, `completion.${shell}`);
+  const scriptChanged = writeIfChanged(scriptFile, completionScript(shell));
+  const rcFile = shell === 'zsh' ? path.join(env.ZDOTDIR || home, '.zshrc') : path.join(home, platform === 'darwin' ? '.bash_profile' : '.bashrc');
+  const shown = scriptFile.startsWith(home + path.sep) ? `$HOME${scriptFile.slice(home.length)}` : scriptFile;
+  const current = fs.existsSync(rcFile) ? fs.readFileSync(rcFile, 'utf8') : '';
+  if (current.includes(shown) || current.includes(scriptFile)) return { scriptFile, rcFile, written: scriptChanged };
+  fs.mkdirSync(path.dirname(rcFile), { recursive: true });
+  fs.appendFileSync(rcFile, `${current && !current.endsWith('\n') ? '\n' : ''}\n[ -f "${shown}" ] && . "${shown}" ${PATH_MARKER}\n`);
+  return { scriptFile, rcFile, written: true };
+}
+
+function writeIfChanged(file: string, content: string): boolean {
+  if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === content) return false;
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, content);
+  return true;
 }

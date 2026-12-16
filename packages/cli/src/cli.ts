@@ -174,9 +174,10 @@ Examples:
 
   program
     .command('completion')
-    .description('tab completion for bash, zsh or fish: prints the script to load from your shell startup file')
+    .description('tab completion for bash, zsh or fish: prints the script, or installs it with --install')
     .argument('[shell]', 'bash, zsh or fish (default: your shell)')
-    .action((shell: string | undefined) => completionCommand(shell));
+    .option('--install', "add it to your shell's startup file")
+    .action((shell: string | undefined, opts) => completionCommand(shell, opts));
 
   program
     .command('registry-index', { hidden: true })
