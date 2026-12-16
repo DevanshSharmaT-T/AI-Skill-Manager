@@ -32,6 +32,8 @@ interface View {
   local?: FoundSkill;
   /** The registry's entry for this skill, when it has one. */
   registry?: { repo: string; slug: string; entry: IndexSkill; verified?: boolean };
+  /** False when the registry couldn't be reached, so its absence means nothing. */
+  registryChecked: boolean;
 }
 
 const MAX_FILES = 20;
@@ -44,13 +46,20 @@ export async function infoCommand(name: string, opts: InfoOptions): Promise<void
   const local = opts.registry || opts.version ? undefined : localSkills.find((s) => s.name.toLowerCase() === wanted);
 
   const repo = registryRepo();
-  const { index } = await fetchIndex(repo, { refresh: opts.refresh });
-  const found = findSkill(index, name);
+  // A local skill doesn't need the registry, so a registry that can't be reached only hides the "latest" line.
+  const index = await fetchIndex(repo, { refresh: opts.refresh }).then(
+    (r) => r.index,
+    (e: unknown) => {
+      if (local) return undefined;
+      throw e;
+    },
+  );
+  const found = index && findSkill(index, name);
   const registry = found ? { repo, slug: found[0], entry: found[1] } : undefined;
 
   let view: View;
   if (local) {
-    view = { skill: await readLocal(local), local, registry };
+    view = { skill: await readLocal(local), local, registry, registryChecked: Boolean(index) };
     view.version = view.skill.meta.version ?? installedVersion(local.name, root, scopes);
   } else if (registry) {
     const versions = Object.keys(registry.entry.versions);
@@ -61,12 +70,12 @@ export async function infoCommand(name: string, opts: InfoOptions): Promise<void
       const c = await quietTask(opts.json, `Downloading ${registry.slug}@${version}`, () =>
         fetchRegistrySkill(repo, registry.slug, version, registry.entry.versions[version]?.package, cleanups),
       );
-      view = { skill: c.skill, version, registry: { ...registry, verified: c.verified }, local: localSkills.find((s) => s.name === registry.slug) };
+      view = { skill: c.skill, version, registry: { ...registry, verified: c.verified }, local: localSkills.find((s) => s.name === registry.slug), registryChecked: true };
     } finally {
       for (const fn of cleanups) fn();
     }
   } else {
-    const names = [...new Set([...localSkills.map((s) => s.name), ...Object.keys(index.skills)])];
+    const names = [...new Set([...localSkills.map((s) => s.name), ...Object.keys(index?.skills ?? {})])];
     const close = names.filter((n) => n.includes(wanted) || wanted.includes(n) || distance(n, wanted) <= 2).slice(0, 5);
     throw new UserError(
       `No skill called "${name}" in your agent folders or the registry (${repo}).`,
@@ -148,7 +157,7 @@ function render(view: View): string[] {
     rows.push(['Registry', `Athenaeum ${pc.dim(view.registry.repo)}`]);
     rows.push(['Versions', shown.join(pc.dim(' · ')) + (versions.length > 5 ? pc.dim(` · ${versions.length - 5} more`) : '')]);
   } else if (view.local) {
-    rows.push(['Registry', pc.dim('not in the registry')]);
+    rows.push(['Registry', pc.dim(view.registryChecked ? 'not in the registry' : "couldn't reach the registry")]);
   }
   if (meta.tags.length) rows.push(['Tags', meta.tags.join(', ')]);
   rows.push(['Agents', agentList(meta.agents)]);
