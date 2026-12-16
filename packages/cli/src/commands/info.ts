@@ -1,3 +1,4 @@
+import path from 'node:path';
 import pc from 'picocolors';
 import semver from 'semver';
 import type { LoadedSkill, Scope } from '../types.ts';
@@ -8,7 +9,7 @@ import { formatBytes, isScript, listFiles, readSkillFiles, totalSize } from '../
 import { findLockKey, lockFilePath, readLock } from '../core/lockfile.ts';
 import { parseFrontmatter, SKILL_FILE, loadSkillDir } from '../core/manifest.ts';
 import { renderMarkdown } from '../core/markdown.ts';
-import { displayPath, findProjectRoot } from '../core/paths.ts';
+import { displayPath, findProjectRoot, toPosix } from '../core/paths.ts';
 import { fetchIndex, findSkill, type IndexSkill, registryRepo } from '../core/registry.ts';
 import { checkSafety } from '../core/safety.ts';
 import { type FoundSkill, scanSkills, skillRoots } from '../core/scan.ts';
@@ -34,6 +35,7 @@ interface View {
   registry?: { repo: string; slug: string; entry: IndexSkill; verified?: boolean };
   /** False when the registry couldn't be reached, so its absence means nothing. */
   registryChecked: boolean;
+  root: string;
 }
 
 const MAX_FILES = 20;
@@ -59,7 +61,7 @@ export async function infoCommand(name: string, opts: InfoOptions): Promise<void
 
   let view: View;
   if (local) {
-    view = { skill: await readLocal(local), local, registry, registryChecked: Boolean(index) };
+    view = { skill: await readLocal(local), local, registry, registryChecked: Boolean(index), root };
     view.version = view.skill.meta.version ?? installedVersion(local.name, root, scopes);
   } else if (registry) {
     const versions = Object.keys(registry.entry.versions);
@@ -70,7 +72,7 @@ export async function infoCommand(name: string, opts: InfoOptions): Promise<void
       const c = await quietTask(opts.json, `Downloading ${registry.slug}@${version}`, () =>
         fetchRegistrySkill(repo, registry.slug, version, registry.entry.versions[version]?.package, cleanups),
       );
-      view = { skill: c.skill, version, registry: { ...registry, verified: c.verified }, local: localSkills.find((s) => s.name === registry.slug), registryChecked: true };
+      view = { skill: c.skill, version, registry: { ...registry, verified: c.verified }, local: localSkills.find((s) => s.name === registry.slug), registryChecked: true, root };
     } finally {
       for (const fn of cleanups) fn();
     }
@@ -149,7 +151,7 @@ function render(view: View): string[] {
   out.push('', ...renderMarkdown(meta.description, width), '');
 
   const rows: [string, string][] = [];
-  if (view.local) rows.push(['Installed', `${pc.magenta(view.local.places.join(', '))} ${pc.dim(displayPath(view.local.dir))}`]);
+  if (view.local) rows.push(['Installed', `${pc.magenta(view.local.places.join(', '))} ${pc.dim(view.root && view.local.dir.startsWith(view.root + path.sep) ? toPosix(path.relative(view.root, view.local.dir)) : displayPath(view.local.dir))}`]);
   if (view.registry) {
     const { entry } = view.registry;
     const versions = Object.keys(entry.versions).sort(semver.rcompare);
