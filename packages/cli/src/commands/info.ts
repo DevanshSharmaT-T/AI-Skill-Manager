@@ -167,7 +167,8 @@ function render(view: View): string[] {
   const labelWidth = Math.max(...rows.map(([k]) => k.length));
   for (const [k, v] of rows) out.push(`${pc.bold(k.padEnd(labelWidth))}  ${v}`);
 
-  const body = renderMarkdown(bodyOf(view.skill), width);
+  // Most SKILL.md files open with "# <name>", which the title above already shows.
+  const body = renderMarkdown(bodyOf(view.skill).replace(/^\s*#\s+(.+)\n/, (line, h: string) => ([title, meta.slug].some((t) => t.toLowerCase() === h.trim().toLowerCase()) ? '' : line)), width);
   if (body.length) out.push('', section('What it does', width), '', ...body);
 
   out.push('', section(`Files (${files.length}, ${formatBytes(totalSize(files))})`, width));
