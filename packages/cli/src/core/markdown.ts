@@ -64,9 +64,26 @@ function wrap(words: Word[], width: number, indent = '', first = indent): string
   return lines;
 }
 
+const inline = (text: string) => wrap(inlineWords(text), Number.MAX_SAFE_INTEGER)[0]!;
 const stripMarks = (text: string) => text.replace(/[`*]|(?<!\w)_|_(?!\w)/g, '');
 
-/** Renders a SKILL.md body for the terminal: headings, lists, quotes and code blocks, wrapped to `width`. */
+function table(rows: string[], width: number): string[] {
+  const cells = rows
+    .map((r) => r.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|')))
+    .filter((r) => !r.every((c) => /^:?-+:?$/.test(c)));
+  const [header, ...body] = cells;
+  if (!header) return [];
+  const widths = header.map((_, i) => Math.max(...cells.map((r) => stripMarks(r[i] ?? '').length)));
+  if (widths.reduce((n, w) => n + w + 3, 0) > width) {
+    // Too wide for the terminal: one wrapped line per row instead of columns.
+    return body.flatMap((r) => wrap(inlineWords(r.map((c, i) => (header[i] ? `**${header[i]}:** ${c}` : c)).join('  ')), width, '  ', pc.yellow('•') + ' '));
+  }
+  const line = (r: string[], style: Style) =>
+    r.map((c, i) => style(inline(c)) + ' '.repeat(Math.max(0, widths[i]! - stripMarks(c).length))).join(pc.dim(' │ '));
+  return [line(header, pc.bold), pc.dim(widths.map((w) => '─'.repeat(w)).join('─┼─')), ...body.map((r) => line(r, plain))];
+}
+
+/** Renders a SKILL.md body for the terminal: headings, lists, quotes, code blocks and tables, wrapped to `width`. */
 export function renderMarkdown(md: string, width: number): string[] {
   const out: string[] = [];
   const lines = md.replace(/\r\n/g, '\n').split('\n');
@@ -123,6 +140,13 @@ export function renderMarkdown(md: string, width: number): string[] {
     if (quote) {
       flush();
       out.push(...wrap(inlineWords(quote[1]!), width, pc.dim('│ ')));
+      continue;
+    }
+    if (/^\s*\|/.test(line)) {
+      flush();
+      const rows = [line];
+      while (i + 1 < lines.length && /^\s*\|/.test(lines[i + 1]!)) rows.push(lines[++i]!);
+      out.push(...table(rows, width));
       continue;
     }
     para.push(line.trim());
