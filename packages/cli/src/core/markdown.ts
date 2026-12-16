@@ -66,7 +66,7 @@ function wrap(words: Word[], width: number, indent = '', first = indent): string
 
 const stripMarks = (text: string) => text.replace(/[`*]|(?<!\w)_|_(?!\w)/g, '');
 
-/** Renders a SKILL.md body for the terminal: paragraphs and headings, wrapped to `width`. */
+/** Renders a SKILL.md body for the terminal: headings and code blocks, wrapped to `width`. */
 export function renderMarkdown(md: string, width: number): string[] {
   const out: string[] = [];
   const lines = md.replace(/\r\n/g, '\n').split('\n');
@@ -80,6 +80,14 @@ export function renderMarkdown(md: string, width: number): string[] {
   };
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!;
+    const fence = /^\s*(```|~~~)/.exec(line);
+    if (fence) {
+      flush();
+      gap();
+      while (++i < lines.length && !lines[i]!.trimStart().startsWith(fence[1]!)) out.push('  ' + pc.cyan(lines[i]!));
+      gap();
+      continue;
+    }
     if (!line.trim()) {
       flush();
       gap();
