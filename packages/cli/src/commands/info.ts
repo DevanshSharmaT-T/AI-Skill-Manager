@@ -20,6 +20,7 @@ export interface InfoOptions {
   registry?: boolean;
   scope?: Scope;
   dir?: string;
+  json?: boolean;
   refresh?: boolean;
 }
 
@@ -57,7 +58,7 @@ export async function infoCommand(name: string, opts: InfoOptions): Promise<void
     if (!version) throw new UserError(`${registry.slug} has no version matching "${opts.version}".`, `Available: ${versions.sort(semver.rcompare).join(', ')}`);
     const cleanups: Cleanups = [];
     try {
-      const c = await task(`Downloading ${registry.slug}@${version}`, () =>
+      const c = await quietTask(opts.json, `Downloading ${registry.slug}@${version}`, () =>
         fetchRegistrySkill(repo, registry.slug, version, registry.entry.versions[version]?.package, cleanups),
       );
       view = { skill: c.skill, version, registry: { ...registry, verified: c.verified }, local: localSkills.find((s) => s.name === registry.slug) };
@@ -68,7 +69,8 @@ export async function infoCommand(name: string, opts: InfoOptions): Promise<void
     throw new UserError(`No skill called "${name}" in your agent folders or the registry (${repo}).`, 'See what is available: skill-manager list --available');
   }
 
-  console.log(render(view).join('\n'));
+  if (opts.json) console.log(JSON.stringify(toJson(view), null, 2));
+  else console.log(render(view).join('\n'));
 }
 
 /** Reads a skill from an agent folder, even a hand-written one that wouldn't pass `validate`. */
@@ -90,6 +92,10 @@ function installedVersion(name: string, root: string, scopes: Scope[]): string |
     if (key && lock.skills[key]?.version) return lock.skills[key].version ?? undefined;
   }
   return undefined;
+}
+
+async function quietTask<T>(quiet: boolean | undefined, message: string, fn: () => Promise<T>): Promise<T> {
+  return quiet ? fn() : task(message, fn);
 }
 
 function bodyOf(skill: LoadedSkill): string {
@@ -159,4 +165,19 @@ function render(view: View): string[] {
   }
   while (out[out.length - 1] === '') out.pop();
   return out;
+}
+
+function toJson(view: View) {
+  const { meta, files } = view.skill;
+  return {
+    ...meta,
+    version: view.version ?? null,
+    installed: view.local ? { dir: view.local.dir, places: view.local.places } : null,
+    registry: view.registry
+      ? { repo: view.registry.repo, latest: view.registry.entry.latest, versions: Object.keys(view.registry.entry.versions).sort(semver.rcompare) }
+      : null,
+    instructions: bodyOf(view.skill),
+    files: files.map((f) => ({ path: f.path, size: f.data.byteLength, script: isScript(f) })),
+    safety: checkSafety(files),
+  };
 }

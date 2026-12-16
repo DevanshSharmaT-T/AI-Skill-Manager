@@ -79,6 +79,7 @@ Examples:
     .option('--registry', 'show the registry copy even when the skill is installed here')
     .addOption(scopeOption())
     .addOption(dirOption())
+    .option('--json', 'print JSON')
     .option('--refresh', 'download the registry index even if a fresh copy is cached')
     .action((name: string, opts) => infoCommand(name, opts));
 
