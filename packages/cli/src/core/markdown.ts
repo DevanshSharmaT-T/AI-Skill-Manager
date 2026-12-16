@@ -66,7 +66,7 @@ function wrap(words: Word[], width: number, indent = '', first = indent): string
 
 const stripMarks = (text: string) => text.replace(/[`*]|(?<!\w)_|_(?!\w)/g, '');
 
-/** Renders a SKILL.md body for the terminal: headings and code blocks, wrapped to `width`. */
+/** Renders a SKILL.md body for the terminal: headings, lists and code blocks, wrapped to `width`. */
 export function renderMarkdown(md: string, width: number): string[] {
   const out: string[] = [];
   const lines = md.replace(/\r\n/g, '\n').split('\n');
@@ -99,6 +99,17 @@ export function renderMarkdown(md: string, width: number): string[] {
       gap();
       const text = stripMarks(heading[2]!);
       out.push(heading[1]!.length <= 2 ? pc.bold(pc.yellow(text)) : pc.bold(text));
+      continue;
+    }
+    const item = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/.exec(line);
+    if (item) {
+      flush();
+      let text = item[3]!;
+      // Indented lines that follow belong to the same item.
+      while (i + 1 < lines.length && /^\s{2,}\S/.test(lines[i + 1]!) && !/^\s*([-*+]|\d+[.)])\s/.test(lines[i + 1]!)) text += ' ' + lines[++i]!.trim();
+      const pad = '  '.repeat(Math.floor(item[1]!.length / 2));
+      const marker = /\d/.test(item[2]!) ? item[2]! : '•';
+      out.push(...wrap(inlineWords(text), width, pad + ' '.repeat(marker.length + 1), pad + pc.yellow(marker) + ' '));
       continue;
     }
     para.push(line.trim());
