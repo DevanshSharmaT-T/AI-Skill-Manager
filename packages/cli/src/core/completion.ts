@@ -120,6 +120,14 @@ export function installCompletion(shell: Shell, env: NodeJS.ProcessEnv, platform
   return { scriptFile, rcFile, written: true };
 }
 
+/** After `npm install -g athenaeum-cli`: installs tab completion for the user's shell. Undefined when skipped. */
+export function setupCompletion(env: NodeJS.ProcessEnv, platform: NodeJS.Platform, home: string, dataDir: string): CompletionSetup | undefined {
+  if (env.npm_config_global !== 'true' && env.npm_config_location !== 'global') return undefined;
+  if (env.CI || env.SKILL_MANAGER_NO_COMPLETION || platform === 'win32' || !home) return undefined;
+  const shell = detectShell(env);
+  return shell ? installCompletion(shell, env, platform, home, dataDir) : undefined;
+}
+
 function writeIfChanged(file: string, content: string): boolean {
   if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === content) return false;
   fs.mkdirSync(path.dirname(file), { recursive: true });
