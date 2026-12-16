@@ -63,3 +63,40 @@ function wrap(words: Word[], width: number, indent = '', first = indent): string
   if (!empty || !lines.length) lines.push(line);
   return lines;
 }
+
+const stripMarks = (text: string) => text.replace(/[`*]|(?<!\w)_|_(?!\w)/g, '');
+
+/** Renders a SKILL.md body for the terminal: paragraphs and headings, wrapped to `width`. */
+export function renderMarkdown(md: string, width: number): string[] {
+  const out: string[] = [];
+  const lines = md.replace(/\r\n/g, '\n').split('\n');
+  let para: string[] = [];
+  const gap = () => {
+    if (out.length && out[out.length - 1] !== '') out.push('');
+  };
+  const flush = () => {
+    if (para.length) out.push(...wrap(inlineWords(para.join(' ')), width));
+    para = [];
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!;
+    if (!line.trim()) {
+      flush();
+      gap();
+      continue;
+    }
+    const heading = /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
+    if (heading) {
+      flush();
+      gap();
+      const text = stripMarks(heading[2]!);
+      out.push(heading[1]!.length <= 2 ? pc.bold(pc.yellow(text)) : pc.bold(text));
+      continue;
+    }
+    para.push(line.trim());
+  }
+  flush();
+  while (out[0] === '') out.shift();
+  while (out[out.length - 1] === '') out.pop();
+  return out;
+}
