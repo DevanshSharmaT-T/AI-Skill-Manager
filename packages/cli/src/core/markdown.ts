@@ -66,7 +66,7 @@ function wrap(words: Word[], width: number, indent = '', first = indent): string
 
 const stripMarks = (text: string) => text.replace(/[`*]|(?<!\w)_|_(?!\w)/g, '');
 
-/** Renders a SKILL.md body for the terminal: headings, lists and code blocks, wrapped to `width`. */
+/** Renders a SKILL.md body for the terminal: headings, lists, quotes and code blocks, wrapped to `width`. */
 export function renderMarkdown(md: string, width: number): string[] {
   const out: string[] = [];
   const lines = md.replace(/\r\n/g, '\n').split('\n');
@@ -101,6 +101,13 @@ export function renderMarkdown(md: string, width: number): string[] {
       out.push(heading[1]!.length <= 2 ? pc.bold(pc.yellow(text)) : pc.bold(text));
       continue;
     }
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) {
+      flush();
+      gap();
+      out.push(pc.dim('─'.repeat(Math.min(width, 40))));
+      gap();
+      continue;
+    }
     const item = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/.exec(line);
     if (item) {
       flush();
@@ -110,6 +117,12 @@ export function renderMarkdown(md: string, width: number): string[] {
       const pad = '  '.repeat(Math.floor(item[1]!.length / 2));
       const marker = /\d/.test(item[2]!) ? item[2]! : '•';
       out.push(...wrap(inlineWords(text), width, pad + ' '.repeat(marker.length + 1), pad + pc.yellow(marker) + ' '));
+      continue;
+    }
+    const quote = /^\s*>\s?(.*)$/.exec(line);
+    if (quote) {
+      flush();
+      out.push(...wrap(inlineWords(quote[1]!), width, pc.dim('│ ')));
       continue;
     }
     para.push(line.trim());
