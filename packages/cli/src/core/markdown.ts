@@ -1,4 +1,5 @@
 import pc from 'picocolors';
+import { visibleLength } from './ui.ts';
 
 type Style = (s: string) => string;
 /** One word of a paragraph; `glue` joins it to the previous word without a space, e.g. a comma after `code`. */
@@ -39,4 +40,26 @@ function inlineWords(text: string): Word[] {
   }
   push(text.slice(last), plain);
   return words;
+}
+
+/** Fills words into lines of at most `width` visible characters; `first` prefixes the first line, `indent` the rest. */
+function wrap(words: Word[], width: number, indent = '', first = indent): string[] {
+  const lines: string[] = [];
+  let line = first;
+  let len = visibleLength(first);
+  let empty = true;
+  for (const w of words) {
+    if (!empty && !w.glue && len + 1 + w.text.length > width) {
+      lines.push(line);
+      line = indent;
+      len = visibleLength(indent);
+      empty = true;
+    }
+    const sep = empty || w.glue ? '' : ' ';
+    line += sep + w.style(w.text);
+    len += sep.length + w.text.length;
+    empty = false;
+  }
+  if (!empty || !lines.length) lines.push(line);
+  return lines;
 }
