@@ -80,7 +80,7 @@ export function showPlans(plans: InstallPlan[], candidates: Candidate[]): void {
   });
 }
 
-const RISK_LABEL: Record<Risk, string> = {
+export const RISK_LABEL: Record<Risk, string> = {
   low: pc.green('✓ Low risk'),
   review: pc.yellow('▲ Review before use'),
   high: pc.red('✖ High risk'),
