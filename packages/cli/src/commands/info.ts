@@ -1,5 +1,7 @@
 import pc from 'picocolors';
+import semver from 'semver';
 import type { LoadedSkill } from '../types.ts';
+import { builtInAdapters } from '../core/agents/registry.ts';
 import { UserError } from '../core/errors.ts';
 import { type Cleanups, fetchRegistrySkill } from '../core/fetchers.ts';
 import { parseFrontmatter, SKILL_FILE } from '../core/manifest.ts';
@@ -44,6 +46,11 @@ function bodyOf(skill: LoadedSkill): string {
   return md ? (parseFrontmatter(new TextDecoder().decode(md.data))?.body ?? '') : '';
 }
 
+function agentList(ids: string[] | undefined): string {
+  if (!ids?.length) return 'all';
+  return ids.map((id) => builtInAdapters.find((a) => a.id === id)?.displayName ?? id).join(', ');
+}
+
 function section(title: string, width: number): string {
   return `${pc.bold(pc.yellow(title))} ${pc.dim('─'.repeat(Math.max(0, Math.min(width, 72) - title.length - 1)))}`;
 }
@@ -57,7 +64,23 @@ function render(view: View): string[] {
 
   out.push(`${pc.bold(pc.cyan(title))}${view.version ? `  ${pc.green(`v${view.version}`)}` : ''}`);
   if (byline) out.push(pc.dim(byline));
-  out.push('', ...renderMarkdown(meta.description, width));
+  out.push('', ...renderMarkdown(meta.description, width), '');
+
+  const rows: [string, string][] = [];
+  if (view.registry) {
+    const { entry } = view.registry;
+    const versions = Object.keys(entry.versions).sort(semver.rcompare);
+    const shown = versions.slice(0, 5).map((v) => (v === entry.latest ? `${pc.green(v)} ${pc.dim(`(latest, ${entry.versions[v]!.publishedAt.slice(0, 10)})`)}` : v));
+    rows.push(['Registry', `Athenaeum ${pc.dim(view.registry.repo)}`]);
+    rows.push(['Versions', shown.join(pc.dim(' · ')) + (versions.length > 5 ? pc.dim(` · ${versions.length - 5} more`) : '')]);
+  }
+  if (meta.tags.length) rows.push(['Tags', meta.tags.join(', ')]);
+  rows.push(['Agents', agentList(meta.agents)]);
+  if (meta.minCliVersion) rows.push(['Requires', `skill-manager ≥ ${meta.minCliVersion}`]);
+  const deps = Object.entries(meta.dependencies);
+  if (deps.length) rows.push(['Depends on', deps.map(([n, r]) => `${n} ${pc.dim(r)}`).join(', ')]);
+  const labelWidth = Math.max(...rows.map(([k]) => k.length));
+  for (const [k, v] of rows) out.push(`${pc.bold(k.padEnd(labelWidth))}  ${v}`);
 
   const body = renderMarkdown(bodyOf(view.skill), width);
   if (body.length) out.push('', section('What it does', width), '', ...body);
