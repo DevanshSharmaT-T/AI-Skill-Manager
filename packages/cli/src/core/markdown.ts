@@ -1,0 +1,42 @@
+import pc from 'picocolors';
+
+type Style = (s: string) => string;
+/** One word of a paragraph; `glue` joins it to the previous word without a space, e.g. a comma after `code`. */
+interface Word {
+  text: string;
+  style: Style;
+  glue: boolean;
+}
+
+const plain: Style = (s) => s;
+const INLINE = /`([^`]+)`|\*\*([^*]+)\*\*|__([^_]+)__|\*([^*\s][^*]*)\*|(?<!\w)_([^_\s][^_]*)_(?!\w)|\[([^\]]+)\]\(([^)\s]+)\)/g;
+
+/** Splits text into words, styling `code`, **bold**, *italic* and [links](url). */
+function inlineWords(text: string): Word[] {
+  const words: Word[] = [];
+  let spaced = true;
+  const push = (s: string, style: Style) => {
+    for (const piece of s.split(/(\s+)/)) {
+      if (!piece) continue;
+      if (/^\s+$/.test(piece)) spaced = true;
+      else {
+        words.push({ text: piece, style, glue: !spaced && words.length > 0 });
+        spaced = false;
+      }
+    }
+  };
+  let last = 0;
+  for (const m of text.matchAll(INLINE)) {
+    push(text.slice(last, m.index), plain);
+    if (m[1] !== undefined) push(m[1], pc.cyan);
+    else if (m[2] !== undefined || m[3] !== undefined) push(m[2] ?? m[3]!, pc.bold);
+    else if (m[4] !== undefined || m[5] !== undefined) push(m[4] ?? m[5]!, pc.italic);
+    else {
+      push(m[6]!, pc.underline);
+      push(` (${m[7]})`, pc.dim);
+    }
+    last = m.index + m[0].length;
+  }
+  push(text.slice(last), plain);
+  return words;
+}
