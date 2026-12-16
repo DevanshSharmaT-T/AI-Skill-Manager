@@ -1,6 +1,6 @@
 {
   "name": "athenaeum-cli",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "skill-manager: install, export and publish AI agent skills (Claude Code, Cursor, Copilot, Gemini CLI, ...)",
   "license": "MIT",
   "author": "Devansh Sharma",

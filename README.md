@@ -37,7 +37,7 @@ skill-manager remove caveman
 
 ```text
 $ skill-manager add caveman
-┌   Athenaeum Skill Manager  v1.2.2
+┌   Athenaeum Skill Manager  v1.2.3
 │
 ◇  Source: caveman from the registry (DevanshSharmaT-T/AI-Skill-Manager)
 ◇  Skill index loaded
