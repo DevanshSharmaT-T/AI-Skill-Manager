@@ -44,6 +44,8 @@ packages/cli/src
     ├── archive.ts         .skillpkg pack/unpack and its safety checks
     ├── lockfile.ts        .athenaeum/skills-lock.json
     ├── registry.ts        index download, cache and offline fallback
+    ├── markdown.ts        renders a SKILL.md body in the terminal for `info`
+    ├── completion.ts      Tab-completion scripts, candidates and setup
     ├── indexer.ts         registry.json builder used by CI
     ├── athenaeum.ts       publish: branch, commit, push
     ├── github.ts          GitHub CLI helpers

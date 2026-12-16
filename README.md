@@ -13,6 +13,8 @@ skill-manager --help
 
 If npm's global folder isn't on your `PATH` yet, the install adds it to your shell's startup file (`~/.zshrc`, `~/.bashrc` or fish's `conf.d`). New terminals pick it up; in the terminal you installed from, run the `source` line it prints once. npm 12 only runs that step with `--allow-scripts=athenaeum-cli`. Set `SKILL_MANAGER_NO_PATH_SETUP=1` to skip it.
 
+The install also sets up Tab completion for bash, zsh and fish: `skill-manager info <Tab>` lists the skills in your agent folders and in the registry. Set `SKILL_MANAGER_NO_COMPLETION=1` to skip it, or set it up later with `skill-manager completion --install`.
+
 Or run it once without installing: `npx athenaeum-cli add <skill>`.
 
 It needs Node.js 22.12 or newer. Installing from git repos and publishing also need `git`.
@@ -25,6 +27,7 @@ From source: see [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 skill-manager add                  # search and pick from the registry (asks project or global first)
 skill-manager add caveman          # or name it directly
 skill-manager list                 # what's installed here
+skill-manager info caveman         # everything about a skill before you install it
 skill-manager update               # newer versions of your skills
 skill-manager upgrade              # newer version of skill-manager itself
 skill-manager remove caveman
@@ -191,6 +194,7 @@ Publishing uses [GitHub CLI](https://cli.github.com). If `gh` isn't installed, `
 |---|---|
 | `add [source]` | install; without a source, search and pick from the registry or type any source (`--version`, `--scope`, `--dir`, `--agent`, `--skill`, `--copy`, `--yes`, `--force`, `--dry-run`) |
 | `list` / `ls` | installed skills; `--available` for the registry; `--json` |
+| `info <name>` | a skill's description, instructions, versions, files and safety check; the installed copy if there is one, else the registry's (`--registry`, `--version`, `--json`) |
 | `update [name]` | newer versions of installed skills; `--all` |
 | `upgrade` | upgrade skill-manager itself (npm, bun or pnpm installs); `--check` only reports |
 | `sync` | install exactly what the lockfile pins |
@@ -199,6 +203,7 @@ Publishing uses [GitHub CLI](https://cli.github.com). If `gh` isn't installed, `
 | `validate [path]` | check a skill; `--json` |
 | `export [path]` | write `.skillpkg` files; picks from your agents' skills without a path (`--agent`, `--skill`, `--out`) |
 | `publish [path]` | pull request to the registry; `--bump`, `--dry-run` |
+| `completion [shell]` | print the Tab-completion script for bash, zsh or fish; `--install` adds it to your shell |
 
 In scripts and CI, nothing is asked. A missing answer stops with the flag to pass, and `--yes` accepts the defaults. With `--yes`, overwriting edited or unknown folders also needs `--force`.
 

@@ -1,6 +1,8 @@
 import { Command, Option } from 'commander';
 import { addCommand } from './commands/add.ts';
+import { completionCommand } from './commands/completion.ts';
 import { exportCommand } from './commands/export.ts';
+import { infoCommand } from './commands/info.ts';
 import { initCommand } from './commands/init.ts';
 import { listCommand } from './commands/list.ts';
 import { publishCommand } from './commands/publish.ts';
@@ -36,6 +38,7 @@ Examples:
   skill-manager add caveman                   install from the registry
   skill-manager add owner/repo --skill name   install from a GitHub repo
   skill-manager add ./my-skill.skillpkg       install a package file
+  skill-manager info caveman                  show a skill's details and instructions
   skill-manager init                          create a skill for your agents
   skill-manager export                        pick one of your skills and package it
   skill-manager publish                       pick one and open a PR to the registry`,
@@ -68,6 +71,18 @@ Examples:
     .option('--json', 'print JSON')
     .option('--refresh', 'download the registry index even if a fresh copy is cached')
     .action((opts) => listCommand(opts));
+
+  program
+    .command('info')
+    .description("show everything about a skill: description, instructions, versions, files and safety check")
+    .argument('<name>', 'skill in your agent folders or the registry (press Tab to list them)')
+    .option('--version <version>', 'show this registry version, e.g. 1.2.0 or ^1')
+    .option('--registry', 'show the registry copy even when the skill is installed here')
+    .addOption(scopeOption())
+    .addOption(dirOption())
+    .option('--json', 'print JSON')
+    .option('--refresh', 'download the registry index even if a fresh copy is cached')
+    .action((name: string, opts) => infoCommand(name, opts));
 
   program
     .command('update')
@@ -156,6 +171,13 @@ Examples:
     .option('-y, --yes', "don't ask for confirmation")
     .option('--dry-run', 'commit locally but do not push')
     .action((dir: string | undefined, opts) => publishCommand(dir, opts));
+
+  program
+    .command('completion')
+    .description('tab completion for bash, zsh or fish: prints the script, or installs it with --install')
+    .argument('[shell]', 'bash, zsh or fish (default: your shell)')
+    .option('--install', "add it to your shell's startup file")
+    .action((shell: string | undefined, opts) => completionCommand(shell, opts));
 
   program
     .command('registry-index', { hidden: true })

@@ -2,9 +2,15 @@
 import * as p from '@clack/prompts';
 import pc from 'picocolors';
 import { buildProgram } from './cli.ts';
+import { complete } from './commands/completion.ts';
 import { CancelledError, UserError } from './core/errors.ts';
 
 async function main(): Promise<void> {
+  // Called by the tab-completion scripts on every Tab press: answer quietly, never with an error.
+  if (process.argv[2] === '__complete') {
+    await complete(buildProgram(), process.argv.slice(3)).catch(() => undefined);
+    process.exit(0);
+  }
   try {
     await buildProgram().parseAsync(process.argv);
   } catch (e) {

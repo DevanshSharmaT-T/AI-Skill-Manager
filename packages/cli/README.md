@@ -23,6 +23,8 @@ The package is `athenaeum-cli`; the command is `skill-manager`. It needs Node.js
 
 If npm's global folder isn't on your `PATH`, the install adds it to your shell's startup file (`~/.zshrc`, `~/.bashrc` or fish's `conf.d`), so new terminals find `skill-manager` straight away. npm 12 only runs that step with `--allow-scripts=athenaeum-cli`. Set `SKILL_MANAGER_NO_PATH_SETUP=1` to skip it.
 
+It also sets up Tab completion for bash, zsh and fish, so `skill-manager info <Tab>` lists your skills and the registry's. Set `SKILL_MANAGER_NO_COMPLETION=1` to skip it, or run `skill-manager completion --install` later.
+
 Try it without installing: `npx athenaeum-cli add <skill>`.
 
 ## Quick start
@@ -32,6 +34,7 @@ skill-manager add                    # pick a skill from the registry
 skill-manager add caveman            # or install one by name
 skill-manager add owner/repo         # any GitHub repo with skills in it
 skill-manager list                   # what's installed, and where
+skill-manager info caveman           # read a skill before you install it
 skill-manager update --all           # newer versions of everything
 skill-manager init                   # write your own skill
 ```
@@ -77,6 +80,7 @@ Install for one project (the default) or for every project with `--scope global`
 |---|---|
 | `add [source]` | install skills; without a source, search and pick from the registry |
 | `list` | installed skills; `--available` lists the registry |
+| `info <name>` | a skill's description, instructions, versions, files and safety check |
 | `update [name]` | install newer versions; `--all` for every skill |
 | `sync` | install exactly what the lockfile pins |
 | `remove <name>` | uninstall a skill |
@@ -85,6 +89,7 @@ Install for one project (the default) or for every project with `--scope global`
 | `export [path]` | package a skill as a `.skillpkg` file |
 | `publish [path]` | open a pull request to the registry |
 | `upgrade` | upgrade skill-manager itself |
+| `completion [shell]` | Tab completion for bash, zsh or fish; `--install` sets it up |
 
 Run `skill-manager <command> --help` for every flag.
 
