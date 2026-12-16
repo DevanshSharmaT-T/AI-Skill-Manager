@@ -16,6 +16,8 @@ import { task } from '../core/ui.ts';
 import { resolveDir, RISK_LABEL } from './shared.ts';
 
 export interface InfoOptions {
+  version?: string;
+  registry?: boolean;
   scope?: Scope;
   dir?: string;
   refresh?: boolean;
@@ -38,7 +40,7 @@ export async function infoCommand(name: string, opts: InfoOptions): Promise<void
   const scopes: Scope[] = opts.scope ? [opts.scope] : ['project', 'global'];
   const wanted = name.toLowerCase();
   const localSkills = scanSkills(skillRoots(agentIds(), root, scopes));
-  const local = localSkills.find((s) => s.name.toLowerCase() === wanted);
+  const local = opts.registry || opts.version ? undefined : localSkills.find((s) => s.name.toLowerCase() === wanted);
 
   const repo = registryRepo();
   const { index } = await fetchIndex(repo, { refresh: opts.refresh });
@@ -50,7 +52,9 @@ export async function infoCommand(name: string, opts: InfoOptions): Promise<void
     view = { skill: await readLocal(local), local, registry };
     view.version = view.skill.meta.version ?? installedVersion(local.name, root, scopes);
   } else if (registry) {
-    const version = registry.entry.latest;
+    const versions = Object.keys(registry.entry.versions);
+    const version = opts.version ? semver.maxSatisfying(versions, opts.version) ?? undefined : registry.entry.latest;
+    if (!version) throw new UserError(`${registry.slug} has no version matching "${opts.version}".`, `Available: ${versions.sort(semver.rcompare).join(', ')}`);
     const cleanups: Cleanups = [];
     try {
       const c = await task(`Downloading ${registry.slug}@${version}`, () =>

@@ -75,6 +75,8 @@ Examples:
     .command('info')
     .description("show everything about a skill: description, instructions, versions, files and safety check")
     .argument('<name>', 'skill in your agent folders or the registry')
+    .option('--version <version>', 'show this registry version, e.g. 1.2.0 or ^1')
+    .option('--registry', 'show the registry copy even when the skill is installed here')
     .addOption(scopeOption())
     .addOption(dirOption())
     .option('--refresh', 'download the registry index even if a fresh copy is cached')
