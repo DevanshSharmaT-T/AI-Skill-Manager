@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import type { Scope } from '../types.ts';
 import { agentIds } from './agents/registry.ts';
+import { lockFilePath, readLock } from './lockfile.ts';
 import { findProjectRoot } from './paths.ts';
 import { cachedIndex, fetchIndex, registryRepo } from './registry.ts';
 import { scanSkills, skillRoots } from './scan.ts';
@@ -72,6 +74,16 @@ export async function skillCandidates(cwd: string, opts: { registry: boolean; lo
     for (const [slug, s] of Object.entries(index?.skills ?? {})) if (!out.has(slug)) out.set(slug, `Athenaeum: ${oneLine(s.description)}`);
   }
   return [...out].map(([value, description]) => ({ value, description })).sort((a, b) => a.value.localeCompare(b.value));
+}
+
+/** Skills recorded in the project's and the global lockfile. */
+export function installedCandidates(cwd: string): CompletionItem[] {
+  const root = findProjectRoot(cwd);
+  const out = new Map<string, string>();
+  for (const scope of ['project', 'global'] as Scope[]) {
+    for (const [name, e] of Object.entries(readLock(lockFilePath(scope, root)).skills)) out.set(name, `${scope} ${e.version ?? ''}`.trim());
+  }
+  return [...out].map(([value, description]) => ({ value, description }));
 }
 
 const oneLine = (s = '') => {
