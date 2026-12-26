@@ -1,5 +1,12 @@
 <p align="center"><img src="docs/images/Golden Athenaeum Skill Manager Banner.png" alt="Athenaeum Skill Manager" width="100%"></p>
 
+<p align="center">
+  <a href="https://www.npmjs.com/package/athenaeum-cli"><img src="https://img.shields.io/npm/v/athenaeum-cli?color=cb3837&label=npm" alt="npm version"></a>
+  <a href="https://github.com/DevanshSharmaT-T/AI-Skill-Manager/actions/workflows/ci.yml"><img src="https://github.com/DevanshSharmaT-T/AI-Skill-Manager/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
+  <a href="https://nodejs.org"><img src="https://img.shields.io/node/v/athenaeum-cli" alt="Node.js version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/npm/l/athenaeum-cli" alt="MIT license"></a>
+</p>
+
 Install, export and publish skills for AI coding agents: Claude Code, Cursor, GitHub Copilot, Gemini CLI, Codex and Zed.
 
 A skill is a folder with a `SKILL.md` file (the open [Agent Skills](https://agentskills.io) format) plus any scripts or reference files it needs. `skill-manager` copies skills into the folders your agents read, keeps track of what it installed, and lets you share your own skills as a single file or through the official registry.
@@ -206,6 +213,12 @@ Publishing uses [GitHub CLI](https://cli.github.com). If `gh` isn't installed, `
 | `completion [shell]` | print the Tab-completion script for bash, zsh or fish; `--install` adds it to your shell |
 
 In scripts and CI, nothing is asked. A missing answer stops with the flag to pass, and `--yes` accepts the defaults. With `--yes`, overwriting edited or unknown folders also needs `--force`.
+
+## Contributing
+
+Bug reports, feature ideas and pull requests are welcome. Start with [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for setup and the branch and commit conventions, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the code fits together. Changes per release are in [CHANGELOG.md](CHANGELOG.md).
+
+Questions go to [SUPPORT.md](SUPPORT.md); vulnerabilities are reported privately as described in [SECURITY.md](SECURITY.md). Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
