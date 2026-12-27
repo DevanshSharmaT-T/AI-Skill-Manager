@@ -31,6 +31,27 @@ While developing, run the source directly: `bun run --cwd packages/cli dev -- ad
 
 The published CLI runs on plain Node, not Bun, so `packages/cli/src` must not use `Bun.*` APIs (tests may). CI checks for this and runs the built file with Node.
 
+## Sending a change
+
+By taking part you agree to follow the [Code of Conduct](../CODE_OF_CONDUCT.md). Security problems go through [SECURITY.md](../SECURITY.md), not a pull request.
+
+1. For anything bigger than a small fix, open an issue first so the design can be agreed before you write code.
+2. Fork the repo and branch off `develop`: `git switch -c fix/sync-symlinks develop`.
+3. Keep each commit to one change, with a `Category: Subject` message:
+
+   | Category | For |
+   |---|---|
+   | `New:` | a feature or file |
+   | `Fix:` | a bug fix |
+   | `Update:` | a change to existing behavior, a dependency or a version |
+   | `Docs:` | documentation only |
+   | `Test:` | tests only |
+   | `Security:` | a security fix |
+
+   The subject says what changed from the user's side, for example `Fix: info shows installed skills when the registry is unreachable`.
+4. Add tests in `packages/cli/test` for new behavior, update the README and `docs/` if the change is visible to users, and add a line under **Unreleased** in [CHANGELOG.md](../CHANGELOG.md).
+5. Open a pull request into `develop` and fill in the template. CI must pass, and a code owner reviews it.
+
 ## Releasing the CLI
 
 1. **A new minor version** (1.3.0): branch off `develop` with `git switch -c release/1.3.0 develop`. **A patch** (1.3.1): reuse that branch. A release branch serves its whole minor line.

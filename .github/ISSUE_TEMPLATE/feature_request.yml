@@ -1,0 +1,46 @@
+name: Feature request
+description: Suggest a new command, option or supported agent.
+title: "Feature: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way today?
+      placeholder: When I install skills for a team, I have to ...
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How it would work from the command line. Example commands and output help.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+      description: Workarounds you use now, or how other tools solve it.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Installing (add, sync, update, remove)
+        - Discovering (list, info, search)
+        - Authoring (init, validate, export)
+        - Publishing and the Athenaeum registry
+        - Agent support
+        - Shell integration (PATH, Tab completion)
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I'd like to open a pull request for this.
